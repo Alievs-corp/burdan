@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "./icons";
 
 /** Accessible dialog: focus moves in, Escape / backdrop closes, focus returns to the opener. */
@@ -45,15 +46,13 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   }, [open]);
 
   if (!open) return null;
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby={id}>
       <button type="button" data-close tabIndex={-1} aria-hidden="true" className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div
         ref={panel}
         tabIndex={-1}
-        className={`relative max-h-[92dvh] w-full animate-zone-in overflow-y-auto rounded-t-[20px] p-6 shadow-[var(--shadow-overlay)] sm:max-w-lg sm:rounded-[20px] ${
-          "bg-white text-hof"
-        }`}
+        className="relative max-h-[92dvh] w-full animate-zone-in overflow-y-auto rounded-t-[20px] bg-white p-6 text-hof shadow-[var(--shadow-overlay)] sm:max-w-lg sm:rounded-[20px]"
       >
         <div className="mb-5 flex items-start justify-between gap-4">
           <h2 id={id} className="text-[18px] font-semibold">
@@ -65,6 +64,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

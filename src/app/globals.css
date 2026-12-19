@@ -48,8 +48,9 @@
   --shadow-capsule: 0 0 0 1px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.04), 0 4px 8px rgba(0, 0, 0, 0.1);
   --shadow-overlay: 0 8px 28px rgba(0, 0, 0, 0.28);
 
-  --animate-zone-in: zone-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-dash-in: dash-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* backwards, not both: a kept transform would trap fixed dialogs inside <main>, under the header */
+  --animate-zone-in: zone-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  --animate-dash-in: dash-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   --animate-float: float 7s ease-in-out infinite;
 }
 
