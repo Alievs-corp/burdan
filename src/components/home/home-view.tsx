@@ -145,18 +145,6 @@ export function HomeView() {
             ))}
           </ol>
         </section>
-
-        <section aria-labelledby="sell-cta" className="grid items-center gap-6 rounded-pillow bg-white p-6 shadow-[var(--shadow-float)] md:grid-cols-[1fr_auto] md:p-10">
-          <div>
-            <h2 id="sell-cta" className="text-[28px] font-semibold leading-[1.1] tracking-[-0.045em] sm:text-[34px]">
-              {t("sellTitle")}
-            </h2>
-            <p className="mt-3 max-w-xl text-[16px] leading-[1.45] text-stone">{t("sellText")}</p>
-          </div>
-          <Link href="/cabinet/listings/new" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-violet px-7 text-[16px] font-medium text-white shadow-[var(--shadow-violet)]">
-            {t("sellCta")} <Icon name="arrowRight" size={18} />
-          </Link>
-        </section>
       </div>
     </>
   );
