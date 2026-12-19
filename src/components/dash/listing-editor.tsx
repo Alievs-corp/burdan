@@ -100,12 +100,12 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
     if (ok) router.push(`/listing/${saved}`);
   };
 
-  const label = "mb-2 block text-[14px] text-ash";
+  const label = "mb-2 block text-[14px] text-panel-mute";
   const check = "flex min-h-11 cursor-pointer items-center gap-3 text-[15px]";
   return (
     <>
       <div className="mb-4">
-        <Link href="/cabinet/listings" className="inline-flex min-h-11 items-center gap-2 text-[14px] text-ash hover:text-ivory">
+        <Link href="/cabinet/listings" className="inline-flex min-h-11 items-center gap-2 text-[14px] text-panel-mute hover:text-panel-ink">
           <Icon name="chevronLeft" size={16} /> {t("listings")}
         </Link>
       </div>
@@ -116,16 +116,16 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
           {photos.length > 0 && (
             <ul className="mb-4 grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-3">
               {photos.map((p, i) => (
-                <li key={p.id} className="relative aspect-square overflow-hidden rounded-[8px] bg-obsidian">
+                <li key={p.id} className="relative aspect-square overflow-hidden rounded-[8px] bg-panel-soft">
                   <Photo src={p.url} alt={`${i + 1}`} fill sizes="160px" className="object-cover" />
                   {i === 0 ? (
-                    <span className="absolute bottom-1 left-1 rounded-full bg-onyx/85 px-2 py-0.5 text-[11px]">{t("cover")}</span>
+                    <span className="absolute bottom-1 left-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px]">{t("cover")}</span>
                   ) : (
-                    <button type="button" onClick={() => setPhotos([p, ...photos.filter((x) => x.id !== p.id)])} className="absolute inset-x-1 bottom-1 min-h-8 truncate rounded-full bg-onyx/80 px-1 text-[11px]">
+                    <button type="button" onClick={() => setPhotos([p, ...photos.filter((x) => x.id !== p.id)])} className="absolute inset-x-1 bottom-1 min-h-8 truncate rounded-full bg-white/90 px-1 text-[11px]">
                       {t("makeCover")}
                     </button>
                   )}
-                  <button type="button" onClick={() => setPhotos(photos.filter((x) => x.id !== p.id))} aria-label={`${t("removePhoto")} ${i + 1}`} className="absolute right-0.5 top-0.5 flex size-10 items-center justify-center rounded-full bg-onyx/80">
+                  <button type="button" onClick={() => setPhotos(photos.filter((x) => x.id !== p.id))} aria-label={`${t("removePhoto")} ${i + 1}`} className="absolute right-0.5 top-0.5 flex size-10 items-center justify-center rounded-full bg-white/90">
                     <Icon name="trash" size={16} />
                   </button>
                 </li>
@@ -133,7 +133,7 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
             </ul>
           )}
           <input ref={fileInput} id="photo-input" type="file" accept="image/*" multiple className="peer sr-only" onChange={(e) => addPhotos(e.target.files)} disabled={busy || photos.length >= MAX_PHOTOS} />
-          <label htmlFor="photo-input" className={`flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-[16px] border border-dashed border-ivory/60 px-5 text-[15px] hover:bg-obsidian peer-focus-visible:ring-2 peer-focus-visible:ring-cobalt-soft ${photos.length >= MAX_PHOTOS ? "pointer-events-none opacity-40" : ""}`}>
+          <label htmlFor="photo-input" className={`flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-[16px] border border-dashed border-panel-ink/60 px-5 text-[15px] hover:bg-panel-soft peer-focus-visible:ring-2 peer-focus-visible:ring-violet ${photos.length >= MAX_PHOTOS ? "pointer-events-none opacity-40" : ""}`}>
             {busy ? <Spinner /> : <Icon name="camera" size={24} />}
             {t("upload")} ({photos.length}/{MAX_PHOTOS})
           </label>
@@ -237,16 +237,16 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
               </div>
               <div>
                 <label className={check}>
-                  <input type="checkbox" className="size-5 accent-[#5266eb]" checked={form.negotiable} onChange={(e) => set({ negotiable: e.target.checked })} />
+                  <input type="checkbox" className="size-5 accent-[#5433eb]" checked={form.negotiable} onChange={(e) => set({ negotiable: e.target.checked })} />
                   {tl("negotiable")}
                 </label>
                 <label className={check}>
-                  <input type="checkbox" className="size-5 accent-[#5266eb]" checked={form.delivery} onChange={(e) => set({ delivery: e.target.checked })} />
+                  <input type="checkbox" className="size-5 accent-[#5433eb]" checked={form.delivery} onChange={(e) => set({ delivery: e.target.checked })} />
                   {t("fDelivery")}
                 </label>
               </div>
             </div>
-            <div className="flex justify-end border-t border-slate-line pt-6">
+            <div className="flex justify-end border-t border-panel-line pt-6">
               <DButton type="submit" variant="primary" disabled={busy} className="w-full sm:w-auto">
                 {listing ? tc("save") : t("publish")}
               </DButton>

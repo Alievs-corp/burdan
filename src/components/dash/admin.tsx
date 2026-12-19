@@ -23,7 +23,7 @@ function Chips<T extends string>({ options, value, onChange }: { options: { v: T
   return (
     <div role="group" aria-label={t("status")} className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:px-0">
       {options.map((o) => (
-        <button key={o.v} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)} className={`min-h-11 shrink-0 rounded-[40px] border px-4 text-[14px] transition-colors ${value === o.v ? "border-ivory bg-ivory text-onyx" : "border-slate-line text-ash hover:text-ivory"}`}>
+        <button key={o.v} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)} className={`min-h-11 shrink-0 rounded-[40px] border px-4 text-[14px] transition-colors ${value === o.v ? "border-panel-ink bg-panel-ink text-white" : "border-panel-line text-panel-mute hover:text-panel-ink"}`}>
           {o.label}
         </button>
       ))}
@@ -34,8 +34,8 @@ function Chips<T extends string>({ options, value, onChange }: { options: { v: T
 function Confirm({ title, text, action, onClose, onYes }: { title: string; text: ReactNode; action: string; onClose: () => void; onYes: () => void }) {
   const tc = useTranslations("Common");
   return (
-    <Modal open onClose={onClose} title={title} tone="dark">
-      <p className="text-ash">{text}</p>
+    <Modal open onClose={onClose} title={title}>
+      <p className="text-panel-mute">{text}</p>
       <div className="mt-6 flex justify-end gap-2">
         <DButton variant="quiet" onClick={onClose}>
           {tc("cancel")}
@@ -105,10 +105,10 @@ export function AdminUsers() {
               <tr key={u.id}>
                 <td>
                   <div className="flex items-center gap-3">
-                    <Avatar name={u.name} size={36} className="!bg-obsidian" />
+                    <Avatar name={u.name} size={36} />
                     <div className="min-w-0" translate="no">
                       <p className="truncate">{u.name}</p>
-                      <p className="truncate text-[12px] text-ash">{u.email}</p>
+                      <p className="truncate text-[12px] text-panel-mute">{u.email}</p>
                     </div>
                   </div>
                 </td>
@@ -116,7 +116,7 @@ export function AdminUsers() {
                   <Pill tone={u.role === "ADMIN" ? "info" : "neutral"}>{t(`role_${u.role}`)}</Pill>
                 </td>
                 <td className="num">{db.listings.filter((l) => l.sellerId === u.id).length}</td>
-                <td className="num whitespace-nowrap text-ash">{fmtDate(u.joinedAt, locale, { day: true, month: "short", year: true })}</td>
+                <td className="num whitespace-nowrap text-panel-mute">{fmtDate(u.joinedAt, locale, { day: true, month: "short", year: true })}</td>
                 <td>
                   <Pill tone={u.enabled ? "good" : "bad"}>{u.enabled ? t("enabled") : t("disabled")}</Pill>
                 </td>
@@ -165,14 +165,14 @@ export function AdminListings() {
                 <tr key={l.id}>
                   <td>
                     <div className="flex items-center gap-3">
-                      <span className="relative size-10 shrink-0 overflow-hidden rounded-[8px] bg-obsidian">
+                      <span className="relative size-10 shrink-0 overflow-hidden rounded-[8px] bg-panel-soft">
                         <Photo src={l.photos[0]?.url} alt="" fill sizes="40px" className="object-cover" />
                       </span>
                       <div className="min-w-0 max-w-[220px]">
                         <Link href={`/listing/${l.id}`} className="block truncate hover:underline">
                           {l.title}
                         </Link>
-                        <p className="truncate text-[12px] text-ash">
+                        <p className="truncate text-[12px] text-panel-mute">
                           {c ? catName(c, locale) : "—"} · {cityName(l.city, locale)}
                         </p>
                       </div>
@@ -180,7 +180,7 @@ export function AdminListings() {
                   </td>
                   <td className="whitespace-nowrap">{userOf(db, l.sellerId)?.name}</td>
                   <td className="num whitespace-nowrap">{money(l.price, locale)}</td>
-                  <td>{reports ? <Pill tone="warn">{reports}</Pill> : <span className="text-ash">—</span>}</td>
+                  <td>{reports ? <Pill tone="warn">{reports}</Pill> : <span className="text-panel-mute">—</span>}</td>
                   <td>
                     <span className="flex gap-1.5">
                       <Pill tone={l.status === "ACTIVE" ? "good" : l.status === "HIDDEN" ? "bad" : "neutral"}>{t(`status_${l.status}`)}</Pill>
@@ -223,7 +223,7 @@ export function AdminCategories() {
     e.preventDefault();
     if (edit && act(() => saveCategory(edit), t("saved"))) setEdit(null);
   };
-  const label = "mb-2 block text-[14px] text-ash";
+  const label = "mb-2 block text-[14px] text-panel-mute";
   return (
     <>
       <PageHead
@@ -240,13 +240,13 @@ export function AdminCategories() {
             <tr key={c.id}>
               <td>
                 <span className="flex items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-obsidian">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-panel-soft">
                     <Icon name={c.icon} size={18} />
                   </span>
                   {catName(c, locale)}
                 </span>
               </td>
-              <td className="font-mono text-[13px] text-ash">{c.slug}</td>
+              <td className="font-mono text-[13px] text-panel-mute">{c.slug}</td>
               <td className="num">{db.listings.filter((l) => l.categoryId === c.id).length}</td>
               <td className="num">{c.sortOrder}</td>
               <td>
@@ -278,7 +278,7 @@ export function AdminCategories() {
           }}
         />
       )}
-      <Modal open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? tc("edit") : t("addCategory")} tone="dark">
+      <Modal open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? tc("edit") : t("addCategory")}>
         {edit && (
           <form onSubmit={submit} className="space-y-5">
             <div className="grid gap-5 sm:grid-cols-2">
@@ -313,7 +313,7 @@ export function AdminCategories() {
                 {ICONS.map((i) => (
                   <label key={i} className="relative cursor-pointer">
                     <input type="radio" name="icon" value={i} checked={edit.icon === i} onChange={() => setEdit({ ...edit, icon: i })} className="peer sr-only" />
-                    <span className="flex size-11 items-center justify-center rounded-full border border-slate-line peer-checked:border-ivory peer-checked:bg-obsidian peer-focus-visible:ring-2 peer-focus-visible:ring-cobalt-soft">
+                    <span className="flex size-11 items-center justify-center rounded-full border border-panel-line peer-checked:border-panel-ink peer-checked:bg-panel-soft peer-focus-visible:ring-2 peer-focus-visible:ring-violet">
                       <Icon name={i} size={18} />
                     </span>
                     <span className="sr-only">{i}</span>
@@ -322,7 +322,7 @@ export function AdminCategories() {
               </div>
             </fieldset>
             <label className="flex min-h-11 items-center gap-3 text-[15px]">
-              <input type="checkbox" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} className="size-5 accent-[#5266eb]" />
+              <input type="checkbox" checked={edit.active} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} className="size-5 accent-[#5433eb]" />
               {t("status_ACTIVE")}
             </label>
             <div className="flex justify-end gap-2 pt-2">
@@ -359,17 +359,17 @@ export function AdminReports() {
             const l = db.listings.find((x) => x.id === r.listingId);
             if (!l) return null;
             return (
-              <li key={r.id} className="flex flex-wrap items-start justify-between gap-4 rounded-[12px] bg-graphite p-6">
+              <li key={r.id} className="flex flex-wrap items-start justify-between gap-4 rounded-[12px] border border-panel-line bg-panel-card p-6">
                 <div className="min-w-0 max-w-full">
                   <div className="flex flex-wrap items-center gap-2">
                     <Pill tone={r.status === "OPEN" ? "warn" : r.status === "RESOLVED" ? "good" : "neutral"}>{t(`report_${r.status}`)}</Pill>
-                    <span className="num text-[12px] text-ash">{fmtDate(r.createdAt, locale)}</span>
+                    <span className="num text-[12px] text-panel-mute">{fmtDate(r.createdAt, locale)}</span>
                   </div>
                   <Link href={`/listing/${l.id}`} className="block truncate py-2.5 text-[16px] font-[480] hover:underline">
                     {l.title}
                   </Link>
                   <p className="break-words text-[15px]">“{r.reason}”</p>
-                  <p className="mt-2 text-[13px] text-ash">
+                  <p className="mt-2 text-[13px] text-panel-mute">
                     {t("reporter")}: {userOf(db, r.reporterId)?.name} · {t("status")}: {t(`status_${l.status}`)}
                   </p>
                 </div>

@@ -9,7 +9,7 @@ import { useAuth } from "../providers";
 import { Avatar, LangSwitch } from "../ui";
 
 /** Pill button (hamburger + avatar) with a dropdown — shared by the market header and the dashboards. */
-export function UserMenu({ tone = "light", align = "right", avatarOnlyOnPhones = false }: { tone?: "light" | "dark"; align?: "right" | "left"; avatarOnlyOnPhones?: boolean }) {
+export function UserMenu({ align = "right", avatarOnlyOnPhones = false }: { align?: "right" | "left"; avatarOnlyOnPhones?: boolean }) {
   const t = useTranslations("Nav");
   const { user } = useAuth();
   const router = useRouter();
@@ -33,8 +33,7 @@ export function UserMenu({ tone = "light", align = "right", avatarOnlyOnPhones =
     };
   }, [open]);
 
-  const dark = tone === "dark";
-  const item = `flex min-h-11 items-center gap-3 px-4 text-[15px] ${dark ? "text-ivory hover:bg-obsidian" : "text-hof hover:bg-faint"}`;
+  const item = `flex min-h-11 items-center gap-3 px-4 text-[15px] text-hof hover:bg-faint`;
   const links = user
     ? [
         { href: "/messages", label: t("messages"), icon: "message" },
@@ -60,40 +59,40 @@ export function UserMenu({ tone = "light", align = "right", avatarOnlyOnPhones =
         aria-label={t("menu")}
         onClick={() => setOpen((o) => !o)}
         className={`flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full py-1 pr-1.5 transition-shadow ${avatarOnlyOnPhones ? "max-lg:pl-1.5 lg:pl-3.5" : "pl-3.5"} ${
-          dark ? "border border-slate-line text-ivory hover:bg-obsidian" : "border border-[#dddddd] bg-white text-hof hover:shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
+          "border border-[#dddddd] bg-white text-hof hover:shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
         }`}
       >
         <Icon name="menu" size={18} className={avatarOnlyOnPhones ? "max-lg:hidden" : ""} />
-        {user ? <Avatar name={user.name} size={32} /> : <span className={`flex size-8 items-center justify-center rounded-full ${dark ? "bg-obsidian" : "bg-[#717171] text-white"}`}><Icon name="user" size={18} /></span>}
+        {user ? <Avatar name={user.name} size={32} /> : <span className={`flex size-8 items-center justify-center rounded-full bg-[#717171] text-white`}><Icon name="user" size={18} /></span>}
       </button>
       {open && (
         <div
           id={id}
           role="menu"
           className={`absolute top-[calc(100%+8px)] z-50 w-64 overflow-hidden rounded-xl py-2 shadow-[0_6px_20px_rgba(0,0,0,0.2)] ${align === "right" ? "right-0" : "left-0"} ${
-            dark ? "border border-slate-line bg-graphite" : "bg-white"
+            "bg-white"
           }`}
         >
           {user && (
-            <div className={`px-4 pb-2 pt-1 text-[13px] ${dark ? "text-ash" : "text-foggy"}`}>
-              <div className={`truncate text-[15px] font-medium ${dark ? "text-ivory" : "text-hof"}`} translate="no">{user.name}</div>
+            <div className={`px-4 pb-2 pt-1 text-[13px] text-foggy`}>
+              <div className={`truncate text-[15px] font-medium text-hof`} translate="no">{user.name}</div>
               <div className="truncate" translate="no">{user.email}</div>
             </div>
           )}
           {links.map((l) => (
             <div key={l.href}>
-              {l.divider && <div className={`my-1.5 h-px ${dark ? "bg-slate-line" : "bg-hair"}`} />}
+              {l.divider && <div className={`my-1.5 h-px bg-hair`} />}
               <Link role="menuitem" href={l.href} className={item} onClick={() => setOpen(false)}>
                 <Icon name={l.icon} size={18} />
                 {l.label}
               </Link>
             </div>
           ))}
-          <div className={`my-1.5 h-px sm:hidden ${dark ? "bg-slate-line" : "bg-hair"}`} />
-          <LangSwitch className={`w-full !rounded-none !px-4 sm:hidden ${dark ? "text-ivory hover:bg-obsidian" : "text-hof hover:bg-faint"}`} />
+          <div className={`my-1.5 h-px sm:hidden bg-hair`} />
+          <LangSwitch className={`w-full !rounded-none !px-4 sm:hidden text-hof hover:bg-faint`} />
           {user && (
             <>
-              <div className={`my-1.5 h-px ${dark ? "bg-slate-line" : "bg-hair"}`} />
+              <div className={`my-1.5 h-px bg-hair`} />
               <button
                 role="menuitem"
                 type="button"

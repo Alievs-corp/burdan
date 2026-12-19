@@ -22,7 +22,7 @@ export function Photo({ src, alt, ...rest }: Omit<ImageProps, "src"> & { src: st
 }
 
 export function Wordmark({ zone = "discovery", className = "", size }: { zone?: "discovery" | "market" | "dashboard"; className?: string; size?: number }) {
-  const dot = zone === "discovery" ? "bg-violet" : zone === "market" ? "bg-coral" : "bg-cobalt";
+  const dot = zone === "market" ? "bg-coral" : "bg-violet";
   return (
     <span className={`inline-flex items-baseline font-semibold ${className}`} style={{ fontSize: size, letterSpacing: "-0.055em" }} translate="no">
       satış

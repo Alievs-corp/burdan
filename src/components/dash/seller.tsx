@@ -50,9 +50,9 @@ export function SellerOverview() {
                 ["/profile", t("profile"), "user"],
               ].map(([href, label, icon]) => (
                 <li key={href}>
-                  <Link href={href} className="-mx-3 flex min-h-12 items-center gap-3 rounded-[40px] px-3 text-[15px] hover:bg-obsidian">
+                  <Link href={href} className="-mx-3 flex min-h-12 items-center gap-3 rounded-[40px] px-3 text-[15px] hover:bg-panel-soft">
                     <Icon name={icon} size={18} /> {label}
-                    <Icon name="arrowRight" size={16} className="ml-auto text-ash" />
+                    <Icon name="arrowRight" size={16} className="ml-auto text-panel-mute" />
                   </Link>
                 </li>
               ))}
@@ -77,7 +77,7 @@ export function SellerListings() {
       <PageHead
         title={t("listings")}
         action={
-          <Link href="/cabinet/listings/new" className="inline-flex min-h-11 items-center gap-2 rounded-[32px] bg-cobalt px-5 text-[15px] text-white lg:hidden">
+          <Link href="/cabinet/listings/new" className="inline-flex min-h-11 items-center gap-2 rounded-[32px] bg-violet px-5 text-[15px] text-white lg:hidden">
             <Icon name="plus" size={18} /> {t("newListing")}
           </Link>
         }
@@ -87,24 +87,24 @@ export function SellerListings() {
       ) : (
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {mine.map((l) => (
-            <li key={l.id} className="flex min-w-0 flex-col overflow-hidden rounded-[12px] bg-graphite">
-              <Link href={`/listing/${l.id}`} aria-label={l.title} className="relative block aspect-[16/10] bg-obsidian">
+            <li key={l.id} className="flex min-w-0 flex-col overflow-hidden rounded-[12px] border border-panel-line bg-panel-card">
+              <Link href={`/listing/${l.id}`} aria-label={l.title} className="relative block aspect-[16/10] bg-panel-soft">
                 <Photo src={l.photos[0]?.url} alt="" fill sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 100vw" className="object-cover opacity-90" />
                 <span className="absolute left-3 top-3 flex gap-1.5">
-                  {l.status !== "ACTIVE" && <span className="rounded-[40px] bg-onyx/85 px-2.5 py-1 text-[12px]">{t(`status_${l.status}`)}</span>}
-                  {l.vip && <span className="rounded-[40px] bg-ivory px-2.5 py-1 text-[12px] font-medium text-onyx">VIP</span>}
+                  {l.status !== "ACTIVE" && <span className="rounded-[40px] bg-white/90 px-2.5 py-1 text-[12px]">{t(`status_${l.status}`)}</span>}
+                  {l.vip && <span className="rounded-[40px] bg-violet px-2.5 py-1 text-[12px] font-medium text-white">VIP</span>}
                 </span>
               </Link>
               <div className="flex flex-1 flex-col p-5">
                 <h2 className="truncate text-[16px] font-[480]">{l.title}</h2>
-                <p className="num mt-1 text-[14px] text-ash">
-                  <span className="text-ivory">{money(l.price, locale)}</span> · {cityName(l.city, locale)}
+                <p className="num mt-1 text-[14px] text-panel-mute">
+                  <span className="text-panel-ink">{money(l.price, locale)}</span> · {cityName(l.city, locale)}
                 </p>
-                <p className="num mt-1 text-[12px] text-ash">
+                <p className="num mt-1 text-[12px] text-panel-mute">
                   {fmtDate(l.createdAt, locale, shortDay)} · {tl("views", { count: l.views, n: num(l.views, locale) })}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Link href={`/cabinet/listings/${l.id}`} className="inline-flex min-h-11 items-center rounded-[32px] border border-ivory/80 px-4 text-[14px] hover:bg-obsidian">
+                  <Link href={`/cabinet/listings/${l.id}`} className="inline-flex min-h-11 items-center rounded-[32px] border border-panel-ink/80 px-4 text-[14px] hover:bg-panel-soft">
                     {tc("edit")}
                   </Link>
                   {l.status !== "HIDDEN" && (
@@ -112,7 +112,7 @@ export function SellerListings() {
                       {l.status === "SOLD" ? t("reactivate") : t("markSold")}
                     </DButton>
                   )}
-                  <button type="button" onClick={() => setToDelete(l)} aria-label={`${tc("delete")}: ${l.title}`} className="ml-auto flex size-11 items-center justify-center rounded-full text-ash hover:bg-obsidian hover:text-ivory">
+                  <button type="button" onClick={() => setToDelete(l)} aria-label={`${tc("delete")}: ${l.title}`} className="ml-auto flex size-11 items-center justify-center rounded-full text-panel-mute hover:bg-panel-soft hover:text-panel-ink">
                     <Icon name="trash" size={18} />
                   </button>
                 </div>
@@ -121,8 +121,8 @@ export function SellerListings() {
           ))}
         </ul>
       )}
-      <Modal open={!!toDelete} onClose={() => setToDelete(null)} title={t("deleteConfirm")} tone="dark">
-        <p className="text-ash">{toDelete?.title}</p>
+      <Modal open={!!toDelete} onClose={() => setToDelete(null)} title={t("deleteConfirm")}>
+        <p className="text-panel-mute">{toDelete?.title}</p>
         <div className="mt-6 flex justify-end gap-2">
           <DButton variant="quiet" onClick={() => setToDelete(null)}>
             {tc("cancel")}

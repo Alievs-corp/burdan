@@ -4,7 +4,7 @@
  * Satış runs on three deliberate "zones", each with ONE accent:
  *  - discovery (home)      : canvas mist, pillow-soft 28px cards, violet #5433eb
  *  - market (browse → contact): white gallery, 12px photo cards, coral used only for actions
- *  - dashboard (seller/admin): onyx canvas, graphite cards, cobalt #5266eb
+ *  - dashboard (seller/admin): mist canvas, white cards, violet accent
  * The wordmark dot takes the accent of the zone you are in.
  * AA notes: coral text-bearing buttons use the deeper #d90b3e (white text 4.9:1); muted greys darkened to ≥ 4.5:1.
  */
@@ -30,14 +30,12 @@
   --color-coral-deep: #d90b3e;
 
   /* dashboard */
-  --color-onyx: #171721;
-  --color-graphite: #1e1e2a;
-  --color-obsidian: #272735;
-  --color-slate-line: #3a3a4a;
-  --color-ash: #c3c3cc;
-  --color-ivory: #ededf3;
-  --color-cobalt: #5266eb;
-  --color-cobalt-soft: #8b99f5;
+  --color-panel: #f2f4f5;
+  --color-panel-card: #ffffff;
+  --color-panel-soft: #eef0f2;
+  --color-panel-line: #dcdfe3;
+  --color-panel-mute: #5f5d5b;
+  --color-panel-ink: #171717;
 
   --radius-pillow: 28px;
   --radius-pillow-inner: 20px;
@@ -97,8 +95,7 @@
     background: #ffffff;
   }
   body:has([data-zone="dashboard"]) {
-    background: var(--color-onyx);
-    color-scheme: dark;
+    background: var(--color-panel);
   }
   :focus-visible {
     outline: 2px solid currentColor;
@@ -111,7 +108,7 @@
     outline-color: var(--color-hof);
   }
   [data-zone="dashboard"] :focus-visible {
-    outline-color: var(--color-cobalt-soft);
+    outline-color: var(--color-violet);
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
@@ -142,20 +139,20 @@
   .dash-scroll {
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scrollbar-color: var(--color-slate-line) transparent;
+    scrollbar-color: var(--color-panel-line) transparent;
   }
   .dash-input {
     width: 100%;
     min-height: 44px;
     border-radius: 32px;
-    border: 1px solid var(--color-slate-line);
-    background: var(--color-onyx);
-    color: var(--color-ivory);
+    border: 1px solid #a9adb3;
+    background: var(--color-panel-card);
+    color: var(--color-panel-ink);
     padding: 0 18px;
     font-size: 15px;
   }
   .dash-input:focus {
-    border-color: var(--color-cobalt-soft);
+    border-color: var(--color-violet);
     outline: none;
   }
   textarea.dash-input {
@@ -165,8 +162,8 @@
   }
   select.dash-input {
     appearance: none;
-    background-image: linear-gradient(45deg, transparent 50%, var(--color-ash) 50%),
-      linear-gradient(135deg, var(--color-ash) 50%, transparent 50%);
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-panel-mute) 50%),
+      linear-gradient(135deg, var(--color-panel-mute) 50%, transparent 50%);
     background-position: calc(100% - 22px) 50%, calc(100% - 17px) 50%;
     background-size: 5px 5px;
     background-repeat: no-repeat;
