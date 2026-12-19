@@ -117,6 +117,7 @@
     "negotiable": "Price negotiable",
     "vip": "VIP ad",
     "sold": "Sold",
+    "seen": "Already viewed",
     "soldNote": "This item has already been sold.",
     "hiddenNote": "This ad was hidden by a moderator and is not visible on the site.",
     "views": "{count, plural, one {{n} view} other {{n} views}}",

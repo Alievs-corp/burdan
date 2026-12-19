@@ -154,6 +154,7 @@ export function deleteListing(id: number) {
     listings: d.listings.filter((l) => l.id !== id),
     conversations: d.conversations.filter((c) => c.listingId !== id),
     reports: d.reports.filter((r) => r.listingId !== id),
+    seen: d.seen?.filter((x) => x !== id),
     favs: Object.fromEntries(Object.entries(d.favs).map(([k, v]) => [k, v.filter((x) => x !== id)])),
   });
 }
@@ -162,7 +163,7 @@ export function countView(id: number) {
   const l = d.listings.find((x) => x.id === id);
   if (!l || l.sellerId === d.session) return;
   try {
-    commit({ ...d, listings: patch(d.listings, id, { views: l.views + 1 }) });
+    commit({ ...d, listings: patch(d.listings, id, { views: l.views + 1 }), seen: [...new Set([...(d.seen ?? []), id])] });
   } catch {
     /* a full storage must not break reading an ad */
   }

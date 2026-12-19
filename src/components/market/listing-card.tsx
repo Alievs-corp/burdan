@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { tr } from "@/lib/content";
 import { cityName, daysAgo, fmtDate, money, shortDay } from "@/lib/format";
-import { useReady } from "@/lib/store";
+import { useDb, useReady } from "@/lib/store";
 import type { Listing } from "@/lib/types";
 import { Icon } from "../icons";
 import { Photo } from "../ui";
@@ -27,16 +27,20 @@ function When({ iso }: { iso: string }) {
 export function ListingCard({ l, priority = false, home = false }: { l: Listing; priority?: boolean; home?: boolean }) {
   const locale = useLocale();
   const t = useTranslations("Listing");
+  const seen = !!useDb().seen?.includes(l.id);
   return (
     <article className="group relative">
       <div className={`relative overflow-hidden bg-deco ${home ? "aspect-[4/3] rounded-[20px]" : "aspect-square rounded-card"}`}>
-        <Photo src={l.photos[0]?.url} alt="" fill priority={priority} sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        <Photo src={l.photos[0]?.url} alt="" fill priority={priority} sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw" className={`object-cover transition-transform duration-500 group-hover:scale-[1.03] ${seen ? "opacity-60" : ""}`} />
         {l.vip && home && <span className="absolute bottom-2.5 left-2.5 rounded-md bg-violet px-2.5 py-1 text-[12px] font-semibold leading-none text-white">VIP</span>}
-        {l.vip && !home && <span className="absolute left-2 top-2 rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-hof shadow-[0_2px_4px_rgba(0,0,0,0.18)] sm:left-3 sm:top-3">VIP</span>}
+        <span className={`absolute flex flex-col items-start gap-1.5 ${home ? "left-2.5 top-2.5" : "left-2 top-2 sm:left-3 sm:top-3"}`}>
+          {l.vip && !home && <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-hof shadow-[0_2px_4px_rgba(0,0,0,0.18)]">VIP</span>}
+          {seen && <span className="rounded-md bg-black/65 px-2 py-1 text-[12px] font-medium leading-none text-white">{t("seen")}</span>}
+        </span>
         {l.status === "SOLD" && <span className="absolute inset-x-0 bottom-0 bg-hof/85 py-2 text-center text-[13px] font-semibold text-white">{t("sold")}</span>}
         <HeartButton listingId={l.id} />
       </div>
-      <div className={`text-[14px] leading-[1.35] ${home ? "mt-2 px-0.5" : "mt-3"}`}>
+      <div className={`text-[14px] leading-[1.35] ${home ? "mt-2 px-0.5" : "mt-3"} ${seen ? "text-foggy" : ""}`}>
         <p className="flex items-center justify-between gap-2">
           <span className={`num truncate font-semibold ${home ? "text-[18px]" : "text-[16px]"}`}>{money(l.price, locale)}</span>
           {l.delivery && <Icon name="truck" size={18} className="shrink-0 text-foggy" role="img" aria-hidden={false} aria-label={t("delivery")} />}

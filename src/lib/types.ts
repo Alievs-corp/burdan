@@ -99,6 +99,8 @@ export interface Db {
   listings: Listing[];
   /** user id ("0" = guest) → listing ids */
   favs: Record<string, number[]>;
+  /** ads opened in this browser */
+  seen?: number[];
   conversations: Conversation[];
   reports: Report[];
 }
