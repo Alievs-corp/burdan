@@ -10,13 +10,11 @@ import { UserMenu } from "../site/user-menu";
 /** 64px white navigation rail (desktop) / slim top bar (mobile) for the discovery zone. */
 export function DiscoveryRail() {
   const t = useTranslations("Nav");
-  const tl = useTranslations("Listing");
   const th = useTranslations("Home");
   const { user } = useAuth();
   const pathname = usePathname();
   const unread = useUnread();
   const items = [
-    { href: "/", icon: "home", label: tl("home") },
     { href: "/search", icon: "search", label: th("searchSubmit") },
     { href: "/wishlist", icon: "heart", label: t("wishlist") },
     { href: "/messages", icon: "message", label: t("messages") },
@@ -33,7 +31,7 @@ export function DiscoveryRail() {
         </Link>
         <nav className="flex flex-1 flex-col items-center gap-1">
           {items.map((it) => {
-            const active = it.href === "/" ? pathname === "/" : pathname.startsWith(it.href);
+            const active = pathname.startsWith(it.href);
             return (
               <Link
                 key={it.href}
