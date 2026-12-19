@@ -1,0 +1,51 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { cityName, fmtDate, money, shortDay } from "@/lib/format";
+import type { Listing } from "@/lib/types";
+import { Icon } from "../icons";
+import { Photo } from "../ui";
+import { HeartButton } from "./heart";
+
+/** Flat, borderless gallery card: photo with 12px radius, heart top-right, price first, then title, city and date. */
+export function ListingCard({ l, priority = false }: { l: Listing; priority?: boolean }) {
+  const locale = useLocale();
+  const t = useTranslations("Listing");
+  return (
+    <article className="group relative">
+      <div className="relative aspect-square overflow-hidden rounded-card bg-deco">
+        <Photo src={l.photos[0]?.url} alt="" fill priority={priority} sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        {l.vip && <span className="absolute left-2 top-2 rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-hof shadow-[0_2px_4px_rgba(0,0,0,0.18)] sm:left-3 sm:top-3">VIP</span>}
+        {l.status === "SOLD" && <span className="absolute inset-x-0 bottom-0 bg-hof/85 py-2 text-center text-[13px] font-semibold text-white">{t("sold")}</span>}
+        <HeartButton listingId={l.id} />
+      </div>
+      <div className="mt-3 text-[14px] leading-[1.35]">
+        <p className="flex items-center justify-between gap-2">
+          <span className="num truncate text-[16px] font-semibold">{money(l.price, locale)}</span>
+          {l.delivery && <Icon name="truck" size={18} className="shrink-0 text-foggy" role="img" aria-hidden={false} aria-label={t("delivery")} />}
+        </p>
+        <h3 className="mt-0.5 line-clamp-2">
+          <Link href={`/listing/${l.id}`} className="after:absolute after:inset-0 after:content-['']">
+            {l.title}
+          </Link>
+        </h3>
+        <p className="mt-1 truncate text-[13px] text-foggy">
+          {cityName(l.city, locale)}, {fmtDate(l.createdAt, locale, shortDay)}
+        </p>
+      </div>
+    </article>
+  );
+}
+
+export function CardGrid({ items, priority = 0 }: { items: Listing[]; priority?: number }) {
+  return (
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 xl:grid-cols-4">
+      {items.map((l, i) => (
+        <li key={l.id} className="min-w-0">
+          <ListingCard l={l} priority={i < priority} />
+        </li>
+      ))}
+    </ul>
+  );
+}
