@@ -18,6 +18,8 @@
     "page": "Page {page} / {total}",
     "prev": "Previous",
     "next": "Next",
+    "today": "Today",
+    "yesterday": "Yesterday",
     "photoCredit": "Photo",
     "langLabel": "Change language"
   },

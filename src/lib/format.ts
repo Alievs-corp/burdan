@@ -55,6 +55,12 @@ export function nowLocal(): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 
+/** 0 for today, 1 for yesterday, … in the visitor's own calendar */
+export function daysAgo(iso: string): number {
+  const day = (s: string) => Date.parse(`${s.slice(0, 10)}T00:00:00Z`) / 86_400_000;
+  return day(nowLocal()) - day(iso);
+}
+
 export function initials(name: string) {
   return name
     .split(/\s+/)

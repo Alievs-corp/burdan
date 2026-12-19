@@ -2,12 +2,12 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { tr } from "@/lib/content";
 import { activeCategories, publicListings } from "@/lib/catalog";
-import { catName, cityName, money } from "@/lib/format";
+import { catName, cityName } from "@/lib/format";
 import { useDb } from "@/lib/store";
 import type { Category, Listing } from "@/lib/types";
 import { Icon } from "../icons";
+import { ListingCard } from "../market/listing-card";
 import { Photo } from "../ui";
 import { Hero } from "./hero";
 
@@ -30,29 +30,12 @@ function SectionHead({ id, title, href }: { id: string; title: string; href: str
   );
 }
 
-function Tile({ l, sizes, shape = "square" }: { l: Listing; sizes: string; shape?: "square" | "wide" | "fill" }) {
-  const locale = useLocale();
-  const box = shape === "wide" ? "col-span-2 aspect-[2/1]" : shape === "fill" ? "col-span-2 aspect-square md:aspect-auto md:h-full" : "aspect-square";
-  return (
-    <Link href={`/listing/${l.id}`} className={`group relative block overflow-hidden rounded-pillow bg-[#665a54] ${box}`}>
-      <Photo src={l.photos[0]?.url} alt="" fill sizes={sizes} className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-      {l.vip && <span className="absolute left-3 top-3 rounded-full bg-violet px-2.5 py-1 text-[11px] font-semibold text-white">VIP</span>}
-      <span className="absolute inset-x-2 bottom-2 flex flex-col rounded-[18px] bg-white/90 px-3 py-2 backdrop-blur-sm sm:inset-x-3 sm:bottom-3">
-        <span className="num text-[15px] font-semibold tracking-[-0.014em]">{money(l.price, locale)}</span>
-        <span className="truncate text-[13px]">{tr(l.title, locale)}</span>
-        <span className="truncate text-[12px] text-[#4b4846]">{cityName(l.city, locale)}</span>
-      </span>
-    </Link>
-  );
-}
-
-/** "Category band": a large image (≈60%) with the category name in white display type + a 2×2 tile grid. */
+/** "Category band": a large image (≈60%) with the category name in white display type + one or two rows of ads. */
 function CategoryBand({ category, items, flip }: { category: Category; items: Listing[]; flip: boolean }) {
   const t = useTranslations("Home");
   const locale = useLocale();
   const [hero, ...more] = items;
-  const rest = more.slice(0, 4);
-  const shapeOf = (i: number) => (rest.length === 1 ? "fill" : rest.length === 2 || (rest.length === 3 && i === 0) ? "wide" : "square");
+  const rest = more.slice(0, more.length < 4 ? 2 : 4); // full rows only
   const id = `band-${category.slug}`;
   return (
     <section aria-labelledby={id}>
@@ -66,9 +49,9 @@ function CategoryBand({ category, items, flip }: { category: Category; items: Li
             <span className="num mt-2 block text-[14px] opacity-90">{t("count", { count: items.length })}</span>
           </span>
         </Link>
-        <div className="grid grid-cols-2 gap-3">
-          {rest.map((l, i) => (
-            <Tile key={l.id} l={l} shape={shapeOf(i)} sizes={shapeOf(i) === "square" ? "(min-width: 768px) 20vw, 50vw" : "(min-width: 768px) 40vw, 100vw"} />
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6">
+          {rest.map((l) => (
+            <ListingCard key={l.id} l={l} home />
           ))}
         </div>
       </div>
@@ -81,9 +64,9 @@ function TileRow({ id, title, href, items }: { id: string; title: string; href: 
   return (
     <section aria-labelledby={id}>
       <SectionHead id={id} title={title} href={href} />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-4 md:gap-y-8">
         {items.slice(0, 8).map((l) => (
-          <Tile key={l.id} l={l} sizes="(min-width: 768px) 25vw, 50vw" />
+          <ListingCard key={l.id} l={l} home />
         ))}
       </div>
     </section>

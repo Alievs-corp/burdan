@@ -18,6 +18,8 @@
     "page": "Страница {page} / {total}",
     "prev": "Предыдущая",
     "next": "Следующая",
+    "today": "Сегодня",
+    "yesterday": "Вчера",
     "photoCredit": "Фото",
     "langLabel": "Выбрать язык"
   },

@@ -18,6 +18,8 @@
     "page": "Səhifə {page} / {total}",
     "prev": "Əvvəlki",
     "next": "Növbəti",
+    "today": "Bu gün",
+    "yesterday": "Dünən",
     "photoCredit": "Foto",
     "langLabel": "Dili dəyiş"
   },
