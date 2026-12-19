@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { tr } from "@/lib/content";
 import { activeCategories, publicListings } from "@/lib/catalog";
 import { catName, cityName, money } from "@/lib/format";
 import { useDb } from "@/lib/store";
@@ -38,7 +39,7 @@ function Tile({ l, sizes, shape = "square" }: { l: Listing; sizes: string; shape
       {l.vip && <span className="absolute left-3 top-3 rounded-full bg-violet px-2.5 py-1 text-[11px] font-semibold text-white">VIP</span>}
       <span className="absolute inset-x-2 bottom-2 flex flex-col rounded-[18px] bg-white/90 px-3 py-2 backdrop-blur-sm sm:inset-x-3 sm:bottom-3">
         <span className="num text-[15px] font-semibold tracking-[-0.014em]">{money(l.price, locale)}</span>
-        <span className="truncate text-[13px]">{l.title}</span>
+        <span className="truncate text-[13px]">{tr(l.title, locale)}</span>
         <span className="truncate text-[12px] text-[#4b4846]">{cityName(l.city, locale)}</span>
       </span>
     </Link>

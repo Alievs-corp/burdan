@@ -5,8 +5,9 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Icon } from "../icons";
+import { LangRow } from "../site/lang";
 import { UserMenu } from "../site/user-menu";
-import { LangSwitch, Spinner, Wordmark } from "../ui";
+import { Spinner, Wordmark } from "../ui";
 
 type Item = { href: string; label: string; icon: string; exact?: boolean };
 
@@ -90,7 +91,7 @@ export function DashShell({ kind, children }: { kind: "seller" | "admin"; childr
       <Link href="/" className="flex min-h-11 items-center gap-3 rounded-[40px] px-4 text-[15px] text-panel-mute hover:text-panel-ink">
         <Icon name="arrowRight" size={18} className="rotate-180" /> {t("backToSite")}
       </Link>
-      <LangSwitch className="!px-4 text-panel-mute hover:text-panel-ink" />
+      <LangRow className="pl-4" />
     </div>
   );
 

@@ -16,7 +16,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const c = seedDb.categories.find((x) => x.slug === slug);
   if (!c) return { robots: { index: false } };
   const name = catName(c, locale);
-  const description = locale === "en" ? `${name} for sale in Baku, Ganja, Sumgait and all of Azerbaijan. New and used, directly from the seller.` : `${name} — Bakı, Gəncə, Sumqayıt və bütün Azərbaycan üzrə satış elanları. Yeni və işlənmiş, birbaşa satıcıdan.`;
+  const description =
+    locale === "ru"
+      ? `${name} — объявления о продаже в Баку, Гяндже, Сумгаите и по всему Азербайджану. Новое и б/у, напрямую от продавца.`
+      : locale === "en" ? `${name} for sale in Baku, Ganja, Sumgait and all of Azerbaijan. New and used, directly from the seller.` : `${name} — Bakı, Gəncə, Sumqayıt və bütün Azərbaycan üzrə satış elanları. Yeni və işlənmiş, birbaşa satıcıdan.`;
   return { title: name, description, alternates: alternates(locale, `/c/${slug}`), openGraph: { title: `${name} · ${SITE_NAME}`, description } };
 }
 

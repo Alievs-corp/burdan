@@ -1,10 +1,8 @@
 "use client";
 
 import Image, { type ImageProps } from "next/image";
-import { useLocale, useTranslations } from "next-intl";
-import { useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { initials } from "@/lib/format";
 import { Icon } from "./icons";
 
@@ -36,31 +34,6 @@ export function Avatar({ name, size = 40, className = "" }: { name: string; size
     <span aria-hidden="true" className={`inline-flex shrink-0 items-center justify-center rounded-full bg-[#222] font-medium text-white ${className}`} style={{ width: size, height: size, fontSize: size * 0.38 }}>
       {initials(name)}
     </span>
-  );
-}
-
-function LangLink({ className = "", query = "" }: { className?: string; query?: string }) {
-  const locale = useLocale();
-  const pathname = usePathname();
-  const t = useTranslations("Common");
-  const other = locale === "az" ? "en" : "az";
-  return (
-    <Link href={pathname + query} locale={other} hrefLang={other} aria-label={t("langLabel")} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[14px] font-medium ${className}`}>
-      <Icon name="globe" size={18} />
-      <span lang={other}>{other.toUpperCase()}</span>
-    </Link>
-  );
-}
-function LangWithQuery({ className }: { className?: string }) {
-  const s = useSearchParams().toString();
-  return <LangLink className={className} query={s ? `?${s}` : ""} />;
-}
-/** Language switch that keeps the current filters. */
-export function LangSwitch({ className }: { className?: string }) {
-  return (
-    <Suspense fallback={<LangLink className={className} />}>
-      <LangWithQuery className={className} />
-    </Suspense>
   );
 }
 

@@ -8,8 +8,10 @@ import { routing } from "@/i18n/routing";
 import { alternates, SITE_NAME, SITE_URL } from "@/lib/site";
 import "../globals.css";
 
-// Inter covers the full Azerbaijani alphabet (Ə ə Ğ ğ İ ı Ö ö Ş ş Ç ç Ü ü)
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
+// Inter covers the full Azerbaijani alphabet (Ə ə Ğ ğ İ ı Ö ö Ş ş Ç ç Ü ü) and Russian
+const inter = Inter({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-inter", display: "swap" });
+
+const OG_LOCALE = { az: "az_AZ", ru: "ru_RU", en: "en_US" };
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -33,8 +35,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: t("title"),
       description: t("description"),
       url: `/${locale}`,
-      locale: locale === "az" ? "az_AZ" : "en_US",
-      alternateLocale: locale === "az" ? ["en_US"] : ["az_AZ"],
+      locale: OG_LOCALE[locale],
+      alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
     },
     twitter: { card: "summary_large_image", title: t("title"), description: t("description") },
   };

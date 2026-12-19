@@ -2,29 +2,35 @@ import type { Category } from "./types";
 
 export const CITIES = ["Bakı", "Sumqayıt", "Gəncə", "Xırdalan", "Mingəçevir", "Şirvan", "Lənkəran", "Şəki", "Quba", "Qəbələ", "Şamaxı", "Naxçıvan"] as const;
 const CITY_EN: Record<string, string> = { Bakı: "Baku", Sumqayıt: "Sumgait", Gəncə: "Ganja", Xırdalan: "Khirdalan", Mingəçevir: "Mingachevir", Şirvan: "Shirvan", Lənkəran: "Lankaran", Şəki: "Shaki", Quba: "Guba", Qəbələ: "Gabala", Şamaxı: "Shamakhi", Naxçıvan: "Nakhchivan" };
-export const cityName = (c: string, locale: string) => (locale === "en" ? (CITY_EN[c] ?? c) : c);
+const CITY_RU: Record<string, string> = { Bakı: "Баку", Sumqayıt: "Сумгаит", Gəncə: "Гянджа", Xırdalan: "Хырдалан", Mingəçevir: "Мингячевир", Şirvan: "Ширван", Lənkəran: "Лянкяран", Şəki: "Шеки", Quba: "Губа", Qəbələ: "Габала", Şamaxı: "Шамахы", Naxçıvan: "Нахчыван" };
+export const cityName = (c: string, locale: string) => (locale === "en" ? CITY_EN[c] : locale === "ru" ? CITY_RU[c] : c) ?? c;
 
 // Formatting is done by hand, not with Intl: Node and browsers ship different CLDR data for "az",
 // which would make server and client HTML disagree.
+/** thousands and decimal separators */
+const SEP: Record<string, [string, string]> = { az: [".", ","], ru: ["\u00a0", ","], en: [",", "."] };
+export const group = (digits: string, locale: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, (SEP[locale] ?? SEP.az)[0]);
 export function money(value: number, locale = "az"): string {
   const fixed = value % 1 === 0 ? String(Math.round(value)) : value.toFixed(2);
   const [int, frac] = fixed.split(".");
-  const az = locale === "az";
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, az ? "." : ",");
-  return `${grouped}${frac ? (az ? "," : ".") + frac : ""} ₼`;
+  return `${group(int, locale)}${frac ? (SEP[locale] ?? SEP.az)[1] + frac : ""} ₼`;
 }
 
-/** Whole numbers with the same separators as prices: 1.024 (az), 1,024 (en). */
+/** Whole numbers with the same separators as prices: 1.024 (az), 1 024 (ru), 1,024 (en). */
 export const num = (value: number, locale: string) => money(value, locale).replace(/\s₼$/, "");
 
-export function catName(c: Pick<Category, "nameAz" | "nameEn">, locale: string) {
-  return locale === "en" ? c.nameEn : c.nameAz;
+export function catName(c: Pick<Category, "nameAz" | "nameRu" | "nameEn">, locale: string) {
+  return locale === "en" ? c.nameEn : locale === "ru" ? c.nameRu : c.nameAz;
 }
 
 const MONTHS: Record<string, { long: string[]; short: string[] }> = {
   az: {
     long: ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
     short: ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avq", "sen", "okt", "noy", "dek"],
+  },
+  ru: {
+    long: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+    short: ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
   },
   en: {
     long: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],

@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { ATTRS, hasCondition } from "@/lib/attrs";
+import { ATTRS, attrLabel, attrUnit, attrValue, hasCondition } from "@/lib/attrs";
+import { tr } from "@/lib/content";
 import { activeCategories } from "@/lib/catalog";
 import { catName, CITIES, cityName, normalizePhone } from "@/lib/format";
 import { shrinkPhoto } from "@/lib/photo-file";
@@ -109,7 +110,7 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
           <Icon name="chevronLeft" size={16} /> {t("listings")}
         </Link>
       </div>
-      <PageHead title={listing ? t("formTitleEdit") : t("formTitleNew")} sub={listing?.title} />
+      <PageHead title={listing ? t("formTitleEdit") : t("formTitleNew")} sub={listing && tr(listing.title, locale)} />
 
       <form onSubmit={save} className="grid gap-6 xl:grid-cols-[1fr_1.25fr]">
         <Card title={t("photosTitle")} sub={t("photosHint")} className="h-fit">
@@ -186,15 +187,15 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
               {defs.map((d) => (
                 <div key={d.key}>
                   <label htmlFor={`a-${d.key}`} className={label}>
-                    {locale === "en" ? d.en : d.az}
-                    {d.unit ? ` (${d.unit})` : ""}
+                    {attrLabel(d, locale)}
+                    {d.unit ? ` (${attrUnit(d, locale)})` : ""}
                   </label>
                   {d.options ? (
                     <select id={`a-${d.key}`} className="dash-input" value={attrs[d.key] ?? ""} onChange={(e) => setAttrs({ ...attrs, [d.key]: e.target.value })}>
                       <option value="">—</option>
-                      {d.options.map(([az, en]) => (
+                      {d.options.map(([az]) => (
                         <option key={az} value={az}>
-                          {locale === "en" ? en : az}
+                          {attrValue(d, az, locale)}
                         </option>
                       ))}
                     </select>

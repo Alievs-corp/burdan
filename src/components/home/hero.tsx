@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { tr } from "@/lib/content";
 import { catName, cityName, money } from "@/lib/format";
 import type { Category, Listing } from "@/lib/types";
 import { CATEGORY_TINT, Icon } from "../icons";
@@ -33,7 +34,7 @@ function FloatCard({ l, spot, locale }: { l: Listing; spot: (typeof SPOTS)[numbe
         <Photo src={l.photos[0]?.url} alt="" fill sizes="190px" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
       </span>
       <span className="block px-1.5 pb-1 pt-2">
-        <span className="block truncate text-[14px] font-semibold tracking-[-0.014em]">{l.title}</span>
+        <span className="block truncate text-[14px] font-semibold tracking-[-0.014em]">{tr(l.title, locale)}</span>
         <span className="mt-0.5 flex items-center justify-between gap-2 text-[12px] text-stone">
           <span className="num shrink-0 text-[13px] font-medium text-ink">{money(l.price, locale)}</span>
           <span className="truncate">{cityName(l.city, locale)}</span>
@@ -74,7 +75,7 @@ export function Hero({ featured, categories }: { featured: Listing[]; categories
             <span className="relative block aspect-square overflow-hidden rounded-pillow-inner bg-[#ece9e7]">
               <Photo src={l.photos[0]?.url} alt="" fill sizes="45vw" className="object-cover" />
             </span>
-            <span className="block truncate px-1 pt-2 text-[13px] font-semibold">{l.title}</span>
+            <span className="block truncate px-1 pt-2 text-[13px] font-semibold">{tr(l.title, locale)}</span>
             <span className="num block px-1 pb-1 text-[12px] text-stone">{money(l.price, locale)}</span>
           </Link>
         ))}

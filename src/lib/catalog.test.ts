@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import az from "../../messages/az.json";
 import en from "../../messages/en.json";
+import ru from "../../messages/ru.json";
+import { ADS, tr } from "./content";
 import { fold, publicListings, search, seedDb } from "./catalog";
 import { money, normalizePhone } from "./format";
 
@@ -25,6 +27,17 @@ describe("catalogue", () => {
     expect(b.sellerId).toBe(7);
     expect(ids).not.toContain(b.id);
   });
+  it("translates every sample ad and finds it in any language", () => {
+    for (const l of seedDb.listings) {
+      expect(ADS[l.id], l.title).toHaveLength(4);
+      expect(tr(l.description, "ru")).toMatch(/[а-я]{4}/);
+      for (const text of [l.district ?? "Mərkəz", ...Object.values(l.attrs)]) expect(tr(text, "ru"), text).not.toMatch(/[əğış]/i);
+    }
+    expect(tr("Mənim elanım", "ru")).toBe("Mənim elanım");
+    expect(search(seedDb, { q: "котёнок" }).total).toBe(1);
+    expect(search(seedDb, { q: "котенок" }).total).toBe(1);
+    expect(search(seedDb, { q: "Гянджа" }).total).toBe(search(seedDb, { city: "Gəncə" }).total);
+  });
   it("clamps a page number that is too high", () => {
     const r = search(seedDb, { page: 99 });
     expect(r.page).toBe(r.totalPages - 1);
@@ -32,13 +45,16 @@ describe("catalogue", () => {
   });
   it("formats money and phone numbers", () => {
     expect(money(28500)).toBe("28.500 ₼");
+    expect(money(28500, "ru")).toBe("28\u00a0500 ₼");
     expect(normalizePhone("050 000 00 12")).toBe("+994 50 000 00 12");
     expect(normalizePhone("+994500000012")).toBe("+994 50 000 00 12");
     expect(normalizePhone("123")).toBeNull();
   });
-  it("has the same texts in both languages and no rental words", () => {
+  it("has the same texts in every language and no rental words", () => {
     expect(keys(az)).toEqual(keys(en));
+    expect(keys(ru)).toEqual(keys(en));
     expect(JSON.stringify([az, seedDb])).not.toMatch(/kirayə|kirayla|depozit|ev sahibi/i);
     expect(JSON.stringify(en)).not.toMatch(/\brent|deposit|\bhost\b/i);
+    expect(JSON.stringify([ru, ADS])).not.toMatch(/аренд|залог|прокат/i);
   });
 });

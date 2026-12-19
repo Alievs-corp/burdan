@@ -24,6 +24,7 @@ export interface Category {
   id: number;
   slug: string;
   nameAz: string;
+  nameRu: string;
   nameEn: string;
   icon: string;
   sortOrder: number;

@@ -19,7 +19,7 @@
     "prev": "Əvvəlki",
     "next": "Növbəti",
     "photoCredit": "Foto",
-    "langLabel": "Dili dəyiş (English)"
+    "langLabel": "Dili dəyiş"
   },
   "Errors": {
     "BAD_CREDENTIALS": "E-poçt və ya şifrə yanlışdır.",
@@ -280,6 +280,7 @@
     "status_HIDDEN": "Gizli",
     "slug": "Slug",
     "nameAz": "Ad (az)",
+    "nameRu": "Ad (ru)",
     "nameEn": "Ad (en)",
     "icon": "İkon",
     "order": "Sıra",

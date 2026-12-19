@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
+import { tr } from "@/lib/content";
 import { userOf } from "@/lib/catalog";
 import { fmtDate, money, shortDay } from "@/lib/format";
 import { markRead, sendMessage, useDb } from "@/lib/store";
@@ -71,8 +72,8 @@ export function Messages({ activeId }: { activeId?: number }) {
                         </span>
                         <span className="num shrink-0 text-[12px] text-foggy">{fmtDate(c.last.createdAt, locale, shortDay)}</span>
                       </span>
-                      <span className="block truncate text-[13px] text-foggy">{c.listing.title}</span>
-                      <span className={`block truncate text-[14px] ${c.unread ? "font-medium text-hof" : "text-foggy"}`}>{c.last.body}</span>
+                      <span className="block truncate text-[13px] text-foggy">{tr(c.listing.title, locale)}</span>
+                      <span className={`block truncate text-[14px] ${c.unread ? "font-medium text-hof" : "text-foggy"}`}>{tr(c.last.body, locale)}</span>
                     </span>
                     {c.unread && <span role="img" aria-label={t("unread")} className="mt-2 size-2.5 shrink-0 rounded-full bg-coral-deep" />}
                   </Link>
@@ -102,7 +103,7 @@ export function Messages({ activeId }: { activeId?: number }) {
                       {active.other.name}
                     </span>
                     <span className="num block truncate text-[13px] text-foggy">
-                      {money(active.listing.price, locale)} · {active.listing.title}
+                      {money(active.listing.price, locale)} · {tr(active.listing.title, locale)}
                     </span>
                   </span>
                 </Link>
@@ -114,7 +115,7 @@ export function Messages({ activeId }: { activeId?: number }) {
                     <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                       <div className={`max-w-[80%] rounded-[18px] px-4 py-2.5 ${mine ? "rounded-br-md bg-hof text-white" : "rounded-bl-md bg-faint text-hof"}`}>
                         <span className="sr-only">{mine ? t("you") : active.other.name}: </span>
-                        <p className="whitespace-pre-line break-words text-[15px] leading-snug">{m.body}</p>
+                        <p className="whitespace-pre-line break-words text-[15px] leading-snug">{tr(m.body, locale)}</p>
                         <p className={`num mt-1 text-right text-[11px] ${mine ? "text-white/70" : "text-foggy"}`}>{fmtDate(m.createdAt, locale, { ...shortDay, time: true })}</p>
                       </div>
                     </div>

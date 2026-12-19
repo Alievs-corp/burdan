@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { tr } from "@/lib/content";
 import { cityName, fmtDate, money, shortDay } from "@/lib/format";
 import type { Listing } from "@/lib/types";
 import { Icon } from "../icons";
@@ -27,7 +28,7 @@ export function ListingCard({ l, priority = false }: { l: Listing; priority?: bo
         </p>
         <h3 className="mt-0.5 line-clamp-2">
           <Link href={`/listing/${l.id}`} className="after:absolute after:inset-0 after:content-['']">
-            {l.title}
+            {tr(l.title, locale)}
           </Link>
         </h3>
         <p className="mt-1 truncate text-[13px] text-foggy">

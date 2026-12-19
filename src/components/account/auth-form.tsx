@@ -7,6 +7,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { CITIES, cityName, normalizePhone } from "@/lib/format";
 import { safeNext } from "@/lib/safe-next";
 import { DEMO_PASSWORD, login, register } from "@/lib/store";
+import type { User } from "@/lib/types";
 import { Icon } from "../icons";
 import { useErrorText, useToast } from "../providers";
 import { Spinner } from "../ui";
@@ -31,13 +32,14 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [show, setShow] = useState(false);
   const set = (p: Partial<typeof form>) => setForm((f) => ({ ...f, ...p }));
 
-  const run = async (key: string, action: () => Promise<{ name: string }>, home: string) => {
+  const run = async (key: string, action: () => Promise<User>, home: string) => {
     setBusy(key);
     setError(null);
     try {
       const u = await action();
       toast(t("welcome", { name: u.name.split(" ")[0] }));
-      router.replace(safeNext(next, home));
+      // the admin panel is of no use to the other accounts
+      router.replace(next?.startsWith("/admin") && u.role !== "ADMIN" ? home : safeNext(next, home));
     } catch (e) {
       setError(errorText(e));
       setBusy(null);

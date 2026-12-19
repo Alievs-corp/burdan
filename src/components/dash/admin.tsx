@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { allTexts, tr } from "@/lib/content";
 import { categoryOf, fold, userOf } from "@/lib/catalog";
 import { catName, cityName, fmtDate, money } from "@/lib/format";
 import { deleteCategory, patchUser, resetDemo, saveCategory, setListingStatus, setReport, setVip, useDb } from "@/lib/store";
@@ -148,7 +149,7 @@ export function AdminListings() {
   const act = useAct();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<"" | ListingStatus>("");
-  const rows = db.listings.filter((l) => (!status || l.status === status) && fold(`${l.title} ${l.id} ${userOf(db, l.sellerId)?.name}`).includes(fold(q.trim()))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const rows = db.listings.filter((l) => (!status || l.status === status) && fold(`${allTexts(l.title).join(' ')} ${l.id} ${userOf(db, l.sellerId)?.name}`).includes(fold(q.trim()))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return (
     <>
       <PageHead title={t("allListings")} action={<SearchBox value={q} onChange={setQ} />} />
@@ -170,7 +171,7 @@ export function AdminListings() {
                       </span>
                       <div className="min-w-0 max-w-[220px]">
                         <Link href={`/listing/${l.id}`} className="block truncate hover:underline">
-                          {l.title}
+                          {tr(l.title, locale)}
                         </Link>
                         <p className="truncate text-[12px] text-panel-mute">
                           {c ? catName(c, locale) : "—"} · {cityName(l.city, locale)}
@@ -229,7 +230,7 @@ export function AdminCategories() {
       <PageHead
         title={t("categories")}
         action={
-          <DButton variant="primary" onClick={() => setEdit({ slug: "", nameAz: "", nameEn: "", icon: "tag", sortOrder: rows.length + 1, active: true })}>
+          <DButton variant="primary" onClick={() => setEdit({ slug: "", nameAz: "", nameRu: "", nameEn: "", icon: "tag", sortOrder: rows.length + 1, active: true })}>
             <Icon name="plus" size={18} /> {t("addCategory")}
           </DButton>
         }
@@ -287,6 +288,12 @@ export function AdminCategories() {
                   {t("nameAz")}
                 </label>
                 <input id="c-az" required maxLength={60} className="dash-input" value={edit.nameAz} onChange={(e) => setEdit({ ...edit, nameAz: e.target.value })} />
+              </div>
+              <div>
+                <label htmlFor="c-ru" className={label}>
+                  {t("nameRu")}
+                </label>
+                <input id="c-ru" required maxLength={60} className="dash-input" value={edit.nameRu} onChange={(e) => setEdit({ ...edit, nameRu: e.target.value })} />
               </div>
               <div>
                 <label htmlFor="c-en" className={label}>
@@ -366,9 +373,9 @@ export function AdminReports() {
                     <span className="num text-[12px] text-panel-mute">{fmtDate(r.createdAt, locale)}</span>
                   </div>
                   <Link href={`/listing/${l.id}`} className="block truncate py-2.5 text-[16px] font-[480] hover:underline">
-                    {l.title}
+                    {tr(l.title, locale)}
                   </Link>
-                  <p className="break-words text-[15px]">“{r.reason}”</p>
+                  <p className="break-words text-[15px]">“{tr(r.reason, locale)}”</p>
                   <p className="mt-2 text-[13px] text-panel-mute">
                     {t("reporter")}: {userOf(db, r.reporterId)?.name} · {t("status")}: {t(`status_${l.status}`)}
                   </p>

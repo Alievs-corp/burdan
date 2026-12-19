@@ -19,7 +19,7 @@
     "prev": "Previous",
     "next": "Next",
     "photoCredit": "Photo",
-    "langLabel": "Change language (Azərbaycanca)"
+    "langLabel": "Change language"
   },
   "Errors": {
     "BAD_CREDENTIALS": "Wrong email or password.",
@@ -280,6 +280,7 @@
     "status_HIDDEN": "Hidden",
     "slug": "Slug",
     "nameAz": "Name (az)",
+    "nameRu": "Name (ru)",
     "nameEn": "Name (en)",
     "icon": "Icon",
     "order": "Order",

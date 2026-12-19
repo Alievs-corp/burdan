@@ -3,15 +3,15 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Icon } from "../icons";
-import { useAuth, useUnread } from "../providers";
-import { Avatar, LangSwitch, Wordmark } from "../ui";
+import { useUnread } from "../providers";
+import { Wordmark } from "../ui";
+import { LangMenu } from "../site/lang";
 import { UserMenu } from "../site/user-menu";
 
 /** 64px white navigation rail (desktop) / slim top bar (mobile) for the discovery zone. */
 export function DiscoveryRail() {
   const t = useTranslations("Nav");
   const th = useTranslations("Home");
-  const { user } = useAuth();
   const pathname = usePathname();
   const unread = useUnread();
   const items = [
@@ -23,13 +23,15 @@ export function DiscoveryRail() {
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-dvh w-16 shrink-0 flex-col items-center border-r border-hair bg-white py-4 lg:flex" aria-label={t("menu")}>
+      <aside className="relative z-30 hidden w-16 shrink-0 border-r border-hair bg-white lg:block" aria-label={t("menu")}>
+        {/* 3rem = the banner above the rail: without it the account button would start below the screen edge */}
+        <div className="sticky top-0 flex h-[calc(100dvh-3rem)] min-h-[440px] flex-col items-center py-4">
         <Link href="/" aria-label="Satış" className="mb-6 flex size-12 items-center justify-center">
           <span aria-hidden="true" className="relative flex size-9 items-center justify-center rounded-[12px] bg-black text-[17px] font-semibold text-white" translate="no">
             s<span className="absolute bottom-1.5 right-1.5 size-1.5 rounded-full bg-violet" />
           </span>
         </Link>
-        <nav className="flex flex-1 flex-col items-center gap-1">
+        <nav className="flex flex-col items-center gap-1">
           {items.map((it) => {
             const active = pathname.startsWith(it.href);
             return (
@@ -50,18 +52,11 @@ export function DiscoveryRail() {
             <Icon name="plus" size={22} strokeWidth={2} />
           </Link>
         </nav>
-        <LangSwitch className="mb-2 !px-2 text-[12px] text-stone hover:text-ink" />
-        <Link href={user ? "/profile" : "/login"} aria-label={user ? t("profile") : t("login")} className="flex size-12 items-center justify-center">
-          {user ? (
-            <span className="rounded-full ring-2 ring-hair">
-              <Avatar name={user.name} size={32} />
-            </span>
-          ) : (
-            <span className="flex size-8 items-center justify-center rounded-full bg-mist ring-2 ring-hair">
-              <Icon name="user" size={18} />
-            </span>
-          )}
-        </Link>
+          <div className="mt-auto flex flex-col items-center gap-2 pt-4">
+            <LangMenu rail />
+            <UserMenu rail />
+          </div>
+        </div>
       </aside>
 
       <div className="flex h-16 items-center justify-between px-4 lg:hidden">
@@ -69,7 +64,7 @@ export function DiscoveryRail() {
           <Wordmark size={22} />
         </Link>
         <div className="flex items-center gap-1">
-          <LangSwitch className="text-ink max-sm:hidden" />
+          <LangMenu />
           <UserMenu />
         </div>
       </div>

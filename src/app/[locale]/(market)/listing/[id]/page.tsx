@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { ListingView } from "@/components/market/listing-view";
 import { categoryOf, seedDb, userOf } from "@/lib/catalog";
+import { tr } from "@/lib/content";
 import { catName, cityName, money } from "@/lib/format";
 import { alternates, SITE_URL } from "@/lib/site";
 
@@ -17,15 +18,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, id } = await params;
   const l = find(id);
   // ads placed by visitors live in their own browser; search engines have nothing to index there
-  if (!l) return { title: locale === "en" ? "Ad" : "Elan", robots: { index: false } };
-  const description = `${money(l.price, locale)} · ${cityName(l.city, locale)} · ${catName(categoryOf(seedDb, l)!, locale)}. ${l.description.slice(0, 120)}…`;
-  const images = l.photos.slice(0, 1).map((p) => ({ url: p.url, alt: l.title }));
+  if (!l) return { title: locale === "en" ? "Ad" : locale === "ru" ? "Объявление" : "Elan", robots: { index: false } };
+  const title = tr(l.title, locale);
+  const description = `${money(l.price, locale)} · ${cityName(l.city, locale)} · ${catName(categoryOf(seedDb, l)!, locale)}. ${tr(l.description, locale).slice(0, 120)}…`;
+  const images = l.photos.slice(0, 1).map((p) => ({ url: p.url, alt: title }));
   return {
-    title: `${l.title} — ${money(l.price, locale)}`,
+    title: `${title} — ${money(l.price, locale)}`,
     description,
     alternates: alternates(locale, `/listing/${l.id}`),
-    openGraph: { type: "website", title: l.title, description, images },
-    twitter: { card: "summary_large_image", title: l.title, description, images },
+    openGraph: { type: "website", title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 
@@ -37,8 +39,8 @@ export default async function ListingPage({ params }: Props) {
   const jsonLd = l && {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: l.title,
-    description: l.description,
+    name: tr(l.title, locale),
+    description: tr(l.description, locale),
     image: l.photos.map((p) => SITE_URL + p.url),
     category: catName(categoryOf(seedDb, l)!, locale),
     offers: {

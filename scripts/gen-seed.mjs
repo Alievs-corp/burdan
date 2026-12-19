@@ -5,17 +5,17 @@ import { createHash } from "node:crypto";
 const credits = JSON.parse(fs.readFileSync(new URL("./photo-credits.json", import.meta.url), "utf8"));
 
 const categories = [
-  [1, "neqliyyat", "Nəqliyyat", "Vehicles", "car"],
-  [2, "dasinmaz-emlak", "Daşınmaz əmlak", "Property", "building"],
-  [3, "telefonlar", "Telefonlar", "Phones", "phoneDevice"],
-  [4, "elektronika", "Elektronika", "Electronics", "laptop"],
-  [5, "ev-bag", "Ev və bağ üçün", "Home & garden", "sofa"],
-  [6, "sexsi-esyalar", "Şəxsi əşyalar", "Personal items", "shirt"],
-  [7, "usaq-alemi", "Uşaq aləmi", "Kids", "baby"],
-  [8, "hobbi", "Hobbi və asudə", "Hobbies & leisure", "music"],
-  [9, "heyvanlar", "Heyvanlar", "Pets", "paw"],
-  [10, "temir-tikinti", "Təmir və tikinti", "Tools & building", "drill"],
-].map(([id, slug, nameAz, nameEn, icon]) => ({ id, slug, nameAz, nameEn, icon, sortOrder: id, active: true }));
+  [1, "neqliyyat", "Nəqliyyat", "Транспорт", "Vehicles", "car"],
+  [2, "dasinmaz-emlak", "Daşınmaz əmlak", "Недвижимость", "Property", "building"],
+  [3, "telefonlar", "Telefonlar", "Телефоны", "Phones", "phoneDevice"],
+  [4, "elektronika", "Elektronika", "Электроника", "Electronics", "laptop"],
+  [5, "ev-bag", "Ev və bağ üçün", "Для дома и сада", "Home & garden", "sofa"],
+  [6, "sexsi-esyalar", "Şəxsi əşyalar", "Личные вещи", "Personal items", "shirt"],
+  [7, "usaq-alemi", "Uşaq aləmi", "Детский мир", "Kids", "baby"],
+  [8, "hobbi", "Hobbi və asudə", "Хобби и отдых", "Hobbies & leisure", "music"],
+  [9, "heyvanlar", "Heyvanlar", "Животные", "Pets", "paw"],
+  [10, "temir-tikinti", "Təmir və tikinti", "Ремонт и стройка", "Tools & building", "drill"],
+].map(([id, slug, nameAz, nameRu, nameEn, icon]) => ({ id, slug, nameAz, nameRu, nameEn, icon, sortOrder: id, active: true }));
 
 // Invented people. The 000 phone numbers do not belong to anyone.
 const users = [

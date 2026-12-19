@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Icon } from "../icons";
-import { LangSwitch, Wordmark } from "../ui";
+import { Wordmark } from "../ui";
+import { LangMenu } from "./lang";
 import { UserMenu } from "./user-menu";
 
 /** White 80px gallery header: wordmark (coral dot) · compact search capsule · "post an ad", language, account. */
@@ -46,7 +47,7 @@ export function MarketHeader({ initialQuery = "" }: { initialQuery?: string }) {
           <Link href="/cabinet/listings/new" className="hidden min-h-11 items-center rounded-full bg-violet px-5 text-[14px] font-medium text-white hover:bg-violet-deep lg:inline-flex">
             {t("sell")}
           </Link>
-          <LangSwitch className="text-hof hover:bg-faint max-sm:hidden" />
+          <LangMenu className="max-sm:hidden" />
           <UserMenu />
         </nav>
       </div>

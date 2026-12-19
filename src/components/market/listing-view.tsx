@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { tr } from "@/lib/content";
 import { attrRows } from "@/lib/attrs";
 import { categoryOf, publicListings, userOf } from "@/lib/catalog";
 import { catName, cityName, fmtDate, money, num } from "@/lib/format";
@@ -54,7 +55,8 @@ export function ListingView({ id }: { id: number }) {
   const open = publicListings(db);
   const sellerAds = open.filter((x) => x.sellerId === l.sellerId);
   const similar = open.filter((x) => x.categoryId === l.categoryId && x.id !== l.id).slice(0, 4);
-  const place = `${cityName(l.city, locale)}${l.district ? `, ${l.district}` : ""}`;
+  const title = tr(l.title, locale);
+  const place = `${cityName(l.city, locale)}${l.district ? `, ${tr(l.district, locale)}` : ""}`;
   const rows: [string, string][] = [
     [t("category"), catName(category, locale)],
     ...(l.condition ? ([[t("condition"), t(`condition_${l.condition}`)]] as [string, string][]) : []),
@@ -81,7 +83,7 @@ export function ListingView({ id }: { id: number }) {
   const share = async () => {
     const url = window.location.href;
     try {
-      if (navigator.share) await navigator.share({ title: l.title, url });
+      if (navigator.share) await navigator.share({ title, url });
       else {
         await navigator.clipboard.writeText(url);
         toast(t("linkCopied"));
@@ -128,7 +130,7 @@ export function ListingView({ id }: { id: number }) {
             </li>
             <li aria-hidden="true">›</li>
             <li aria-current="page" className="max-w-[40ch] truncate text-hof">
-              {l.title}
+              {title}
             </li>
           </ol>
         </nav>
@@ -139,13 +141,13 @@ export function ListingView({ id }: { id: number }) {
           </p>
         )}
 
-        <Gallery photos={l.photos} title={l.title} />
+        <Gallery photos={l.photos} title={title} />
 
         <div className="mt-5 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
           <div className="min-w-0">
             <div className="border-b border-hair pb-5">
               {l.vip && <span className="mb-2 inline-flex rounded-full bg-violet px-3 py-1 text-[12px] font-semibold text-white">{t("vip")}</span>}
-              <h1 className="break-words text-[22px] font-semibold leading-tight tracking-[-0.02em] sm:text-[28px]">{l.title}</h1>
+              <h1 className="break-words text-[22px] font-semibold leading-tight tracking-[-0.02em] sm:text-[28px]">{title}</h1>
               <div className="mt-3 flex flex-wrap items-baseline gap-x-3 lg:hidden">
                 <span className="num text-[26px] font-semibold tracking-[-0.02em]">{money(l.price, locale)}</span>
                 {l.negotiable && <span className="text-[14px] text-foggy">{t("negotiable")}</span>}
@@ -183,7 +185,7 @@ export function ListingView({ id }: { id: number }) {
               <h2 id="about" className="mb-4 text-[20px] font-medium tracking-[-0.02em]">
                 {t("about")}
               </h2>
-              <p className="whitespace-pre-line break-words text-[16px] leading-[1.6]">{l.description}</p>
+              <p className="whitespace-pre-line break-words text-[16px] leading-[1.6]">{tr(l.description, locale)}</p>
             </section>
 
             <div className="flex flex-wrap items-start justify-between gap-4 pt-4 text-[13px] text-foggy">
@@ -229,7 +231,7 @@ export function ListingView({ id }: { id: number }) {
                     <p className="text-[13px] text-foggy">{t("memberSince", { date: fmtDate(seller.joinedAt, locale, { month: "long", year: true }) })}</p>
                   </div>
                 </div>
-                {seller.bio && <p className="mt-4 text-[14px] leading-[1.5] text-foggy">{seller.bio}</p>}
+                {seller.bio && <p className="mt-4 text-[14px] leading-[1.5] text-foggy">{tr(seller.bio, locale)}</p>}
                 <p className="num mt-3 text-[14px]">{t("sellerAds", { count: sellerAds.length })}</p>
                 {(own || canContact) && (
                   <div className="mt-5 hidden space-y-2.5 lg:block">

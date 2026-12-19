@@ -15,6 +15,7 @@ ${cats}
 
 ## Pages
 - [Home (Azerbaijani)](${SITE_URL}/az)
+- [Home (Russian)](${SITE_URL}/ru)
 - [Home (English)](${SITE_URL}/en)
 - [All ads](${SITE_URL}/en/search)
 - [Sitemap](${SITE_URL}/sitemap.xml)

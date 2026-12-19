@@ -1,4 +1,6 @@
 import { attrRows } from "./attrs";
+import { allTexts } from "./content";
+import { cityName } from "./format";
 import seed from "./seed.json";
 import type { Category, Db, Listing, SearchParams } from "./types";
 
@@ -6,9 +8,9 @@ import type { Category, Db, Listing, SearchParams } from "./types";
 export const seedDb = seed as unknown as Db;
 export const PAGE_SIZE = 12;
 
-const MAP: Record<string, string> = { ə: "e", ş: "s", ç: "c", ğ: "g", ı: "i", ö: "o", ü: "u" };
+const MAP: Record<string, string> = { ə: "e", ş: "s", ç: "c", ğ: "g", ı: "i", ö: "o", ü: "u", ё: "е" };
 /** "Maşın", "MASIN" and "masin" all match each other. */
-export const fold = (s: string) => s.toLocaleLowerCase("az").replace(/[əşçğıöü]/g, (c) => MAP[c]).replace(/i̇/g, "i");
+export const fold = (s: string) => s.toLocaleLowerCase("az").replace(/[əşçğıöüё]/g, (c) => MAP[c]).replace(/i̇/g, "i");
 
 export const activeCategories = (db: Db): Category[] => db.categories.filter((c) => c.active).sort((a, b) => a.sortOrder - b.sortOrder);
 export const categoryOf = (db: Db, l: Listing) => db.categories.find((c) => c.id === l.categoryId);
@@ -35,7 +37,15 @@ export function search(db: Db, p: SearchParams) {
     if (p.delivery && !l.delivery) return false;
     if (p.vip && !l.vip) return false;
     if (!words.length) return true;
-    const text = fold([l.title, l.description, c.nameAz, c.nameEn, l.city, l.district ?? "", ...attrRows(c.slug, l.attrs, "az").map((r) => r[1])].join(" "));
+    const text = fold(
+      [
+        ...[l.title, l.description, l.district ?? ""].flatMap(allTexts),
+        c.nameAz,
+        c.nameRu,
+        c.nameEn,
+        ...["az", "ru", "en"].flatMap((loc) => [cityName(l.city, loc), ...attrRows(c.slug, l.attrs, loc).map((r) => r[1])]),
+      ].join(" "),
+    );
     return words.every((w) => text.includes(w));
   });
   if (p.sort === "price_asc") rows.sort((a, b) => a.price - b.price);
