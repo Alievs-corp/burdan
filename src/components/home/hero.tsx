@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { tr } from "@/lib/content";
 import { catName, cityName, money } from "@/lib/format";
@@ -44,11 +44,86 @@ function FloatCard({ l, spot, locale }: { l: Listing; spot: (typeof SPOTS)[numbe
   );
 }
 
+const STRIP_SPEED = 32; // px per second
+
+/** Phones: the VIP ads glide from right to left without end. A finger, the mouse or the keyboard takes over at any time. */
+function VipStrip({ items, label, locale }: { items: Listing[]; label: string; locale: string }) {
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    let last = 0;
+    let pos = el.scrollLeft;
+    let resumeAt = 0;
+    let touching = false;
+    const step = (now: number) => {
+      frame = requestAnimationFrame(step);
+      const dt = Math.min(now - last, 100);
+      last = now;
+      const second = el.children[el.children.length / 2] as HTMLElement | undefined;
+      const loop = second ? second.offsetLeft - (el.children[0] as HTMLElement).offsetLeft : 0;
+      if (!loop || !el.clientWidth) return;
+      // moved by a swipe, its momentum or a wheel: follow, and go on a moment later
+      if (Math.abs(el.scrollLeft - pos) > 2) {
+        pos = el.scrollLeft;
+        resumeAt = now + 1500;
+      }
+      if (touching || now < resumeAt || el.matches(":focus-within") || (el.matches(":hover") && window.matchMedia("(hover: hover)").matches)) return;
+      pos += (STRIP_SPEED * dt) / 1000;
+      if (pos >= loop) pos -= loop; // the second copy looks the same, so the jump is invisible
+      el.scrollLeft = pos;
+    };
+    const down = () => (touching = true);
+    const up = () => {
+      touching = false;
+      resumeAt = performance.now() + 1500;
+    };
+    el.addEventListener("touchstart", down, { passive: true });
+    el.addEventListener("touchend", up);
+    el.addEventListener("touchcancel", up);
+    frame = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("touchstart", down);
+      el.removeEventListener("touchend", up);
+      el.removeEventListener("touchcancel", up);
+    };
+  }, [items.length]);
+
+  return (
+    <div ref={box} className="relative -mx-4 flex gap-3 overflow-x-auto px-4 pb-4 pt-2 scrollbar-none sm:hidden" aria-label={label} role="group">
+      {[...items, ...items].map((l, i) => {
+        const copy = i >= items.length;
+        return (
+          <Link
+            key={i}
+            href={`/listing/${l.id}`}
+            aria-hidden={copy || undefined}
+            tabIndex={copy ? -1 : undefined}
+            className="w-[42%] shrink-0 rounded-pillow bg-white p-2 shadow-[var(--shadow-float)]"
+            style={{ transform: `rotate(${(i % items.length) % 2 ? 1.5 : -1.5}deg)` }}
+          >
+            <span className="relative block aspect-square overflow-hidden rounded-pillow-inner bg-[#ece9e7]">
+              <Photo src={l.photos[0]?.url} alt="" fill sizes="45vw" className="object-cover" />
+              {l.vip && <span className="absolute left-2 top-2 rounded-full bg-violet px-2 py-0.5 text-[11px] font-semibold text-white">VIP</span>}
+            </span>
+            <span className="block truncate px-1 pt-2 text-[13px] font-semibold">{tr(l.title, locale)}</span>
+            <span className="num block px-1 pb-1 text-[12px] text-stone">{money(l.price, locale)}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
 export function Hero({ featured, categories }: { featured: Listing[]; categories: Category[] }) {
   const t = useTranslations("Home");
   const locale = useLocale();
   const router = useRouter();
   const [q, setQ] = useState("");
+  const vip = featured.filter((l) => l.vip);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -63,23 +138,7 @@ export function Hero({ featured, categories }: { featured: Listing[]; categories
           <FloatCard key={l.id} l={l} spot={SPOTS[i]} locale={locale} />
         ))}
       </div>
-      {/* phones: a short swipeable strip instead of the overlapping cloud */}
-      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-4 pt-2 scrollbar-none sm:hidden" aria-label={t("constellationLabel")} role="group">
-        {featured.slice(0, 6).map((l, i) => (
-          <Link
-            key={l.id}
-            href={`/listing/${l.id}`}
-            className="w-[42%] shrink-0 snap-start rounded-pillow bg-white p-2 shadow-[var(--shadow-float)]"
-            style={{ transform: `rotate(${i % 2 ? 1.5 : -1.5}deg)` }}
-          >
-            <span className="relative block aspect-square overflow-hidden rounded-pillow-inner bg-[#ece9e7]">
-              <Photo src={l.photos[0]?.url} alt="" fill sizes="45vw" className="object-cover" />
-            </span>
-            <span className="block truncate px-1 pt-2 text-[13px] font-semibold">{tr(l.title, locale)}</span>
-            <span className="num block px-1 pb-1 text-[12px] text-stone">{money(l.price, locale)}</span>
-          </Link>
-        ))}
-      </div>
+      <VipStrip items={vip.length ? vip : featured.slice(0, 6)} label={t("vip")} locale={locale} />
 
       <div className="relative z-10 mt-4 text-center sm:mt-2">
         <h1 id="hero-title" className="flex justify-center">
