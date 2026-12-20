@@ -5,7 +5,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { logout } from "@/lib/store";
 import { usePopover } from "@/lib/use-popover";
 import { Icon } from "../icons";
-import { useAuth } from "../providers";
+import { useAuth, useUnread } from "../providers";
 import { Avatar } from "../ui";
 import { LangRow } from "./lang";
 
@@ -14,6 +14,7 @@ export function UserMenu({ rail = false, avatarOnlyOnPhones = false }: { rail?: 
   const t = useTranslations("Nav");
   const { user } = useAuth();
   const router = useRouter();
+  const unread = useUnread();
   const { box, id, open, setOpen } = usePopover();
 
   const item = `flex min-h-11 items-center gap-3 px-4 text-[15px] text-hof hover:bg-faint`;
@@ -21,6 +22,7 @@ export function UserMenu({ rail = false, avatarOnlyOnPhones = false }: { rail?: 
     ? [
         { href: "/messages", label: t("messages"), icon: "message" },
         { href: "/wishlist", label: t("wishlist"), icon: "heart" },
+        { href: "/news", label: t("news"), icon: "news" },
         { href: "/profile", label: t("profile"), icon: "user" },
         { href: "/cabinet", label: t("cabinet"), icon: "grid", divider: true },
         ...(user.role === "ADMIN" ? [{ href: "/admin", label: t("admin"), icon: "shield" }] : []),
@@ -29,9 +31,8 @@ export function UserMenu({ rail = false, avatarOnlyOnPhones = false }: { rail?: 
         { href: "/login", label: t("login"), icon: "user" },
         { href: "/register", label: t("register"), icon: "plus" },
         { href: "/wishlist", label: t("wishlist"), icon: "heart" },
+        { href: "/news", label: t("news"), icon: "news" },
         { href: "/cabinet/listings/new", label: t("sell"), icon: "tag", divider: true },
-        // demo: the customer should find the admin panel without knowing its address
-        { href: "/admin", label: t("admin"), icon: "shield" },
       ];
 
   return (
@@ -44,12 +45,13 @@ export function UserMenu({ rail = false, avatarOnlyOnPhones = false }: { rail?: 
         aria-label={t("menu")}
         title={rail ? t(user ? "profile" : "login") : undefined}
         onClick={() => setOpen(!open)}
-        className={`flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full border border-[#dddddd] bg-white py-1 text-hof transition-shadow hover:shadow-[0_2px_4px_rgba(0,0,0,0.18)] ${
+        className={`relative flex min-h-11 min-w-11 items-center justify-center gap-2.5 rounded-full border border-[#dddddd] bg-white py-1 text-hof transition-shadow hover:shadow-[0_2px_4px_rgba(0,0,0,0.18)] ${
           rail ? "size-11" : avatarOnlyOnPhones ? "pr-1.5 max-lg:pl-1.5 lg:pl-3.5" : "pl-3.5 pr-1.5"
         }`}
       >
         {!rail && <Icon name="menu" size={18} className={avatarOnlyOnPhones ? "max-lg:hidden" : ""} />}
         {user ? <Avatar name={user.name} size={32} /> : <span className={`flex size-8 items-center justify-center rounded-full bg-[#717171] text-white`}><Icon name="user" size={18} /></span>}
+        {!rail && unread > 0 && <span className="num absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-coral-deep text-[11px] font-medium text-white">{unread}</span>}
       </button>
       {open && (
         <div
@@ -69,6 +71,7 @@ export function UserMenu({ rail = false, avatarOnlyOnPhones = false }: { rail?: 
               <Link role="menuitem" href={l.href} className={item} onClick={() => setOpen(false)}>
                 <Icon name={l.icon} size={18} />
                 {l.label}
+                {l.icon === "message" && unread > 0 && <span className="num ml-auto flex size-5 items-center justify-center rounded-full bg-coral-deep text-[11px] text-white">{unread}</span>}
               </Link>
             </div>
           ))}

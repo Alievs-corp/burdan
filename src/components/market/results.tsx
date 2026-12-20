@@ -3,14 +3,18 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { hasCondition } from "@/lib/attrs";
 import { activeCategories, search } from "@/lib/catalog";
 import { catName, CITIES, cityName, toQuery } from "@/lib/format";
+import { activePromos, publicNews } from "@/lib/feed";
 import { useDb } from "@/lib/store";
 import { CONDITIONS, SORTS, type Category, type Condition, type SearchParams, type Sort } from "@/lib/types";
 import { Icon } from "../icons";
 import { Pager } from "../ui";
+import { NewsCard } from "../feed/news";
+import { PromoTile } from "../feed/promo";
+import { CategoryBar } from "./category-bar";
 import { CardGrid } from "./listing-card";
 
 function readParams(sp: URLSearchParams, fixedCategory?: string): SearchParams {
@@ -141,6 +145,15 @@ export function ResultsView({ fixedCategory }: { fixedCategory?: string }) {
   const spKey = sp.toString();
   const params = useMemo(() => readParams(new URLSearchParams(spKey), fixedCategory), [spKey, fixedCategory]);
   const res = useMemo(() => search(db, params), [db, params]);
+  // every page of results carries the next advertisement and the next news item
+  const extras = useMemo(() => {
+    const promos = activePromos(db, "SEARCH");
+    const news = publicNews(db);
+    const p = promos[res.page % promos.length];
+    const n = news[res.page % news.length];
+    // a short list gets its news item at the end
+    return { ...(n && { [Math.min(8, res.rows.length)]: <NewsCard n={n} tile /> }), ...(p && res.rows.length > 3 && { 3: <PromoTile p={p} /> }) };
+  }, [db, res]);
   const [drawer, setDrawer] = useState(false);
   const drawerId = useId();
 
@@ -170,26 +183,7 @@ export function ResultsView({ fixedCategory }: { fixedCategory?: string }) {
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-16 sm:px-6 lg:px-10">
-      {/* category tabs: icon above label, active = 2px black underline */}
-      <nav aria-label={t("category")} className="-mx-4 overflow-x-auto border-b border-hair px-4 scrollbar-none sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
-        <ul className="flex w-max gap-7 pt-4">
-          {categories.map((c) => {
-            const on = params.category === c.slug;
-            return (
-              <li key={c.slug}>
-                <Link
-                  href={`/c/${c.slug}`}
-                  aria-current={on ? "page" : undefined}
-                  className={`flex min-h-11 min-w-11 flex-col items-center gap-1.5 border-b-2 pb-3 text-[12px] font-medium transition-colors ${on ? "border-hof text-hof" : "border-transparent text-foggy hover:border-deco hover:text-hof"}`}
-                >
-                  <Icon name={c.icon} size={24} strokeWidth={1.5} />
-                  {catName(c, locale)}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      <CategoryBar categories={categories} active={params.category} />
 
       <div className="flex flex-wrap items-end justify-between gap-4 pb-6 pt-8">
         <div className="min-w-0">
@@ -234,7 +228,7 @@ export function ResultsView({ fixedCategory }: { fixedCategory?: string }) {
             </div>
           ) : (
             <>
-              <CardGrid items={res.rows} priority={4} />
+              <CardGrid items={res.rows} priority={4} extras={extras} />
               <Pager page={res.page} totalPages={res.totalPages} onPage={(page) => apply({ ...params, page })} />
             </>
           )}

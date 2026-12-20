@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "@/i18n/navigation";
 import { allTexts, tr } from "@/lib/content";
 import { categoryOf, fold, userOf } from "@/lib/catalog";
@@ -12,7 +12,7 @@ import { Icon } from "../icons";
 import { Modal } from "../modal";
 import { useAct, useAuth } from "../providers";
 import { Avatar, Photo } from "../ui";
-import { Bars, Card, DButton, Empty, PageHead, Pill, Stat, Table } from "./kit";
+import { Bars, Card, Confirm, DButton, Empty, PageHead, Pill, Stat, Table } from "./kit";
 
 function SearchBox({ value, onChange }: { value: string; onChange: (q: string) => void }) {
   const t = useTranslations("Dash");
@@ -29,23 +29,6 @@ function Chips<T extends string>({ options, value, onChange }: { options: { v: T
         </button>
       ))}
     </div>
-  );
-}
-
-function Confirm({ title, text, action, onClose, onYes }: { title: string; text: ReactNode; action: string; onClose: () => void; onYes: () => void }) {
-  const tc = useTranslations("Common");
-  return (
-    <Modal open onClose={onClose} title={title}>
-      <p className="text-panel-mute">{text}</p>
-      <div className="mt-6 flex justify-end gap-2">
-        <DButton variant="quiet" onClick={onClose}>
-          {tc("cancel")}
-        </DButton>
-        <DButton variant="danger" onClick={onYes}>
-          {action}
-        </DButton>
-      </div>
-    </Modal>
   );
 }
 

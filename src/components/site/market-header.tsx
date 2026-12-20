@@ -9,7 +9,7 @@ import { Wordmark } from "../ui";
 import { LangMenu } from "./lang";
 import { UserMenu } from "./user-menu";
 
-/** White 80px gallery header: wordmark (coral dot) · compact search capsule · "post an ad", language, account.
+/** Phones and tablets only; from 1024px the side rail does this job. Wordmark (coral dot) · search capsule · language, account.
  *  Phones show only the red search button; tapping it opens the field across the whole header. */
 export function MarketHeader({ initialQuery = "" }: { initialQuery?: string }) {
   const t = useTranslations("Nav");
@@ -34,7 +34,7 @@ export function MarketHeader({ initialQuery = "" }: { initialQuery?: string }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-hair bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+    <header className="sticky top-0 z-40 border-b border-hair bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85 lg:hidden">
       <div className="mx-auto flex h-[72px] max-w-[1440px] items-center gap-3 px-4 sm:h-20 sm:gap-6 sm:px-6 lg:px-10">
         <Link href="/" className={`flex min-h-11 shrink-0 items-center text-hof ${open ? "max-sm:hidden" : ""}`} aria-label="Satış">
           <Wordmark zone="market" size={24} />
@@ -69,14 +69,11 @@ export function MarketHeader({ initialQuery = "" }: { initialQuery?: string }) {
           </button>
         )}
 
-        <nav className={`flex shrink-0 items-center gap-1 max-sm:ml-auto max-sm:gap-3 ${open ? "max-sm:hidden" : ""}`} aria-label={t("menu")}>
+        <nav className={`flex shrink-0 items-center gap-1 max-sm:ml-auto ${open ? "max-sm:hidden" : ""}`} aria-label={t("menu")}>
           <button ref={opener} type="button" onClick={() => toggle(true)} aria-label={t("search")} className="flex size-11 items-center justify-center rounded-full bg-coral-deep text-white sm:hidden">
             <Icon name="search" size={18} strokeWidth={2.4} />
           </button>
-          <Link href="/cabinet/listings/new" className="hidden min-h-11 items-center rounded-full bg-violet px-5 text-[14px] font-medium text-white hover:bg-violet-deep lg:inline-flex">
-            {t("sell")}
-          </Link>
-          <LangMenu className="max-sm:hidden" />
+          <LangMenu />
           <UserMenu />
         </nav>
       </div>

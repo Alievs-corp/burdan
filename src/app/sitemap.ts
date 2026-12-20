@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/routing";
 import { publicListings, seedDb } from "@/lib/catalog";
+import { publicNews } from "@/lib/feed";
 import { SITE_URL } from "@/lib/site";
+import { publicVideos } from "@/lib/videos";
 
 function entry(path: string, priority: number, lastModified?: string): MetadataRoute.Sitemap {
   const languages = { ...Object.fromEntries(locales.map((l) => [l, `${SITE_URL}/${l}${path}`])), "x-default": `${SITE_URL}/az${path}` };
@@ -17,7 +19,12 @@ function entry(path: string, priority: number, lastModified?: string): MetadataR
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...entry("", 1),
+    ...entry("/shop", 0.9),
     ...entry("/search", 0.8),
+    ...entry("/videos", 0.7),
+    ...publicVideos(seedDb).flatMap((v) => entry(`/videos/${v.id}`, 0.6, v.createdAt)),
+    ...entry("/news", 0.7),
+    ...publicNews(seedDb).flatMap((n) => entry(`/news/${n.id}`, 0.6, n.createdAt)),
     ...seedDb.categories.flatMap((c) => entry(`/c/${c.slug}`, 0.8)),
     ...publicListings(seedDb).flatMap((l) => entry(`/listing/${l.id}`, 0.6, l.createdAt)),
   ];

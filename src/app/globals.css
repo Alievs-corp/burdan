@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* low windows: the side rail gets smaller, so that language and account stay on the screen */
+@custom-variant short (@media (max-height: 660px));
+
 /*
  * Satış runs on three deliberate "zones", each with ONE accent:
  *  - discovery (home)      : canvas mist, pillow-soft 28px cards, violet #5433eb

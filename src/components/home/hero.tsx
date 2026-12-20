@@ -1,13 +1,14 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { Link } from "@/i18n/navigation";
 import { tr } from "@/lib/content";
 import { catName, cityName, money } from "@/lib/format";
 import type { Category, Listing } from "@/lib/types";
 import { CATEGORY_TINT, Icon } from "../icons";
 import { Photo, Wordmark } from "../ui";
+import { SearchForm } from "./parts";
 
 // The floating row above the wordmark. Cards share the row's width (flex), so they can never cover each
 // other's title or price at any viewport; "floating" comes from the stagger (drop), the tilt and the bob.
@@ -121,14 +122,7 @@ function VipStrip({ items, label, locale }: { items: Listing[]; label: string; l
 export function Hero({ featured, categories }: { featured: Listing[]; categories: Category[] }) {
   const t = useTranslations("Home");
   const locale = useLocale();
-  const router = useRouter();
-  const [q, setQ] = useState("");
   const vip = featured.filter((l) => l.vip);
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    router.push(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search");
-  };
 
   return (
     <section className="mx-auto max-w-[1200px] px-4 pb-6 pt-2 2xl:max-w-[1440px] sm:px-6 lg:pt-10" aria-labelledby="hero-title">
@@ -149,26 +143,7 @@ export function Hero({ featured, categories }: { featured: Listing[]; categories
           {t("tagline")}
         </p>
 
-        <form role="search" onSubmit={submit} className="mx-auto mt-8 flex max-w-[560px] items-center rounded-full border border-black/10 bg-white py-1 pl-5 pr-1 shadow-[var(--shadow-soft)]">
-          <label htmlFor="home-q" className="sr-only">
-            {t("searchLabel")}
-          </label>
-          <Icon name="search" size={18} className="shrink-0 text-stone" />
-          <input
-            id="home-q"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={t("searchPlaceholder")}
-            className="h-12 min-w-0 flex-1 bg-transparent px-3 text-[16px] tracking-tight-16 placeholder:text-stone focus:outline-none"
-          />
-          <button
-            type="submit"
-            aria-label={t("searchSubmit")}
-            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-violet text-white shadow-[var(--shadow-violet)] transition-transform hover:scale-[1.04] active:scale-95"
-          >
-            <Icon name="arrowRight" size={20} strokeWidth={2} />
-          </button>
-        </form>
+        <SearchForm className="mt-8" />
 
         <nav aria-label={t("categoriesLabel")} className="-mx-4 mt-6 overflow-x-auto px-4 pb-2 scrollbar-none">
           <ul className="mx-auto flex w-max gap-2 md:w-auto md:max-w-[1000px] md:flex-wrap md:justify-center">

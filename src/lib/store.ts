@@ -2,8 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 import { seedDb } from "./catalog";
+import { isPromoLink, newsOf, promosOf } from "./feed";
 import { nowLocal } from "./format";
-import type { Category, Db, Listing, ListingInput, ListingStatus, ReportStatus, User } from "./types";
+import type { Category, Db, Listing, ListingInput, ListingStatus, News, Promo, ReportStatus, User, Video } from "./types";
+import { clearVideoFiles, dropVideoFile } from "./video-file";
+import { videosOf } from "./videos";
 
 /*
  * The demo has no server: everything a visitor does (ads, messages, favourites, admin changes) is kept in this
@@ -12,7 +15,7 @@ import type { Category, Db, Listing, ListingInput, ListingStatus, ReportStatus, 
 const KEY = "satis.db";
 export const DEMO_PASSWORD = "demo1234";
 
-export type ErrorCode = "BAD_CREDENTIALS" | "EMAIL_TAKEN" | "BLOCKED" | "FORBIDDEN" | "STORAGE_FULL" | "CATEGORY_IN_USE" | "SLUG_TAKEN";
+export type ErrorCode = "BAD_CREDENTIALS" | "EMAIL_TAKEN" | "BLOCKED" | "FORBIDDEN" | "STORAGE_FULL" | "CATEGORY_IN_USE" | "SLUG_TAKEN" | "LINK";
 export class AppError extends Error {
   constructor(public code: ErrorCode) {
     super(code);
@@ -83,11 +86,11 @@ async function hashPassword(password: string, salt: string) {
   return hex(new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode(salt), iterations: 100_000 }, key, 256)));
 }
 
-/** Signs in and moves the hearts collected as a guest to the account. */
+/** Signs in and moves the hearts and video likes collected as a guest to the account. */
 function open(d: Db, user: User): User {
   if (!user.enabled) throw new AppError("BLOCKED");
-  const { "0": guest = [], ...favs } = d.favs;
-  commit({ ...d, session: user.id, favs: { ...favs, [user.id]: [...new Set([...(favs[user.id] ?? []), ...guest])] } });
+  const merge = ({ "0": guest = [], ...rest }: Record<string, number[]>) => ({ ...rest, [user.id]: [...new Set([...(rest[user.id] ?? []), ...guest])] });
+  commit({ ...d, session: user.id, favs: merge(d.favs), videoLikes: merge(d.videoLikes ?? {}) });
   return user;
 }
 export async function login(email: string, password: string): Promise<User> {
@@ -155,6 +158,7 @@ export function deleteListing(id: number) {
     conversations: d.conversations.filter((c) => c.listingId !== id),
     reports: d.reports.filter((r) => r.listingId !== id),
     seen: d.seen?.filter((x) => x !== id),
+    videos: d.videos?.map((v) => (v.listingId === id ? { ...v, listingId: null } : v)),
     favs: Object.fromEntries(Object.entries(d.favs).map(([k, v]) => [k, v.filter((x) => x !== id)])),
   });
 }
@@ -172,6 +176,62 @@ export function reportListing(listingId: number, reason: string) {
   const u = me();
   const d = getDb();
   commit({ ...d, reports: [...d.reports, { id: nextId(d.reports), listingId, reporterId: u.id, reason, status: "OPEN", createdAt: nowLocal() }] });
+}
+
+// ---- videos --------------------------------------------------------------------------------
+export type VideoInput = Pick<Video, "kind" | "src" | "poster" | "title" | "text" | "listingId">;
+export function shareVideo(input: VideoInput): number {
+  const u = me();
+  const videos = videosOf(getDb());
+  const id = nextId(videos);
+  commit({ ...getDb(), videos: [...videos, { ...input, id, credit: null, userId: u.id, hidden: false, views: 0, comments: [], createdAt: nowLocal() }] });
+  return id;
+}
+export function deleteVideo(id: number) {
+  const d = getDb();
+  const v = videosOf(d).find((x) => x.id === id);
+  if (!v) return;
+  if (v.userId !== me().id) admin();
+  commit({
+    ...d,
+    videos: videosOf(d).filter((x) => x.id !== id),
+    videoLikes: Object.fromEntries(Object.entries(d.videoLikes ?? {}).map(([k, ids]) => [k, ids.filter((x) => x !== id)])),
+  });
+  if (v.kind === "FILE") void dropVideoFile(v.src);
+}
+export function hideVideo(id: number, hidden: boolean) {
+  admin();
+  commit({ ...getDb(), videos: patch(videosOf(getDb()), id, { hidden }) });
+}
+/** Works without an account, like the hearts on ads. */
+export function toggleVideoLike(id: number) {
+  const d = getDb();
+  const k = String(d.session ?? 0);
+  const cur = d.videoLikes?.[k] ?? [];
+  commit({ ...d, videoLikes: { ...d.videoLikes, [k]: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] } });
+}
+export function countVideoView(id: number) {
+  const d = getDb();
+  const v = videosOf(d).find((x) => x.id === id);
+  if (!v || v.userId === d.session) return;
+  try {
+    commit({ ...d, videos: patch(videosOf(d), id, { views: v.views + 1 }) });
+  } catch {
+    /* a full storage must not break watching */
+  }
+}
+export function commentVideo(id: number, body: string) {
+  const u = me();
+  const v = videosOf(getDb()).find((x) => x.id === id);
+  if (!v) return;
+  commit({ ...getDb(), videos: patch(videosOf(getDb()), id, { comments: [...v.comments, { id: nextId(v.comments), userId: u.id, body, createdAt: nowLocal() }] }) });
+}
+export function deleteVideoComment(id: number, commentId: number) {
+  const v = videosOf(getDb()).find((x) => x.id === id);
+  const c = v?.comments.find((x) => x.id === commentId);
+  if (!v || !c) return;
+  if (c.userId !== me().id) admin();
+  commit({ ...getDb(), videos: patch(videosOf(getDb()), id, { comments: v.comments.filter((x) => x.id !== commentId) }) });
 }
 
 // ---- messages ------------------------------------------------------------------------------
@@ -229,9 +289,32 @@ export function setReport(id: number, status: ReportStatus) {
   admin();
   commit({ ...getDb(), reports: patch(getDb().reports, id, { status }) });
 }
+export type NewsInput = Omit<News, "id" | "createdAt"> & { id?: number };
+export function saveNews({ id, ...n }: NewsInput) {
+  admin();
+  const news = newsOf(getDb());
+  commit({ ...getDb(), news: id ? patch(news, id, n) : [...news, { ...n, id: nextId(news), createdAt: nowLocal() }] });
+}
+export function deleteNews(id: number) {
+  admin();
+  commit({ ...getDb(), news: newsOf(getDb()).filter((n) => n.id !== id) });
+}
+export type PromoInput = Omit<Promo, "id"> & { id?: number };
+export function savePromo({ id, ...input }: PromoInput) {
+  admin();
+  const p = { ...input, link: input.link.trim() };
+  if (!isPromoLink(p.link)) throw new AppError("LINK");
+  const promos = promosOf(getDb());
+  commit({ ...getDb(), promos: id ? patch(promos, id, p) : [...promos, { ...p, id: nextId(promos) }] });
+}
+export function deletePromo(id: number) {
+  admin();
+  commit({ ...getDb(), promos: promosOf(getDb()).filter((p) => p.id !== id) });
+}
 /** Back to the starting data, still signed in as the same demo admin. */
 export function resetDemo() {
   admin();
   const session = getDb().session;
+  void clearVideoFiles();
   commit({ ...seedDb, session: seedDb.users.some((u) => u.id === session) ? session : null });
 }

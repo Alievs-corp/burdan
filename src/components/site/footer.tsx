@@ -42,7 +42,9 @@ export function Footer({ tone }: { tone: "discovery" | "market" }) {
             {[
               ["/cabinet/listings/new", tn("sell")],
               ["/cabinet", tn("cabinet")],
-              ["/#how", t("how")],
+              ["/shop#how", t("how")],
+              ["/videos", tn("videos")],
+              ["/news", tn("news")],
             ].map(([href, label]) => (
               <li key={href}>
                 <Link href={href} className={link}>

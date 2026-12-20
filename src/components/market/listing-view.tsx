@@ -216,7 +216,7 @@ export function ListingView({ id }: { id: number }) {
           </div>
 
           <aside aria-label={t("contact")}>
-            <div className="space-y-4 lg:sticky lg:top-28">
+            <div className="space-y-4 lg:sticky lg:top-6">
               <div className="rounded-[20px] bg-white p-6 shadow-[0_6px_20px_rgba(0,0,0,0.12)]">
                 <div className="mb-5 hidden border-b border-hair pb-5 lg:block">
                   <p className="num text-[30px] font-semibold leading-none tracking-[-0.03em]">{money(l.price, locale)}</p>

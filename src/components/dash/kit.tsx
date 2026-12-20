@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { Modal } from "../modal";
 
 export function PageHead({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
   return (
@@ -116,4 +117,21 @@ export function Bars({ data }: { data: { label: string; value: number; href?: st
 
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-[12px] border border-dashed border-panel-line px-6 py-10 text-center text-panel-mute">{children}</p>;
+}
+
+export function Confirm({ title, text, action, onClose, onYes }: { title: string; text: ReactNode; action: string; onClose: () => void; onYes: () => void }) {
+  const tc = useTranslations("Common");
+  return (
+    <Modal open onClose={onClose} title={title}>
+      <p className="text-panel-mute">{text}</p>
+      <div className="mt-6 flex justify-end gap-2">
+        <DButton variant="quiet" onClick={onClose}>
+          {tc("cancel")}
+        </DButton>
+        <DButton variant="danger" onClick={onYes}>
+          {action}
+        </DButton>
+      </div>
+    </Modal>
+  );
 }

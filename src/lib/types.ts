@@ -91,6 +91,62 @@ export interface Report {
   createdAt: string;
 }
 
+/** Russian and English may be empty: the site then shows the Azerbaijani text */
+export interface Text {
+  az: string;
+  ru: string;
+  en: string;
+}
+
+export const NEWS_TOPICS = ["POLITICS", "SOCIETY", "ECONOMY", "TECH", "SITE"] as const;
+export type NewsTopic = (typeof NEWS_TOPICS)[number];
+export interface News {
+  id: number;
+  topic: NewsTopic;
+  title: Text;
+  body: Text;
+  photo: Photo | null;
+  published: boolean;
+  createdAt: string;
+}
+
+export const PROMO_PLACES = ["ALL", "HOME", "SEARCH"] as const;
+export type PromoPlace = (typeof PROMO_PLACES)[number];
+/** paid or in-house advertising, always shown with a "Reklam" label */
+export interface Promo {
+  id: number;
+  title: Text;
+  text: Text;
+  link: string;
+  photo: string | null;
+  place: PromoPlace;
+  active: boolean;
+}
+
+export interface VideoComment {
+  id: number;
+  userId: number;
+  body: string;
+  createdAt: string;
+}
+/** SITE: a file in /public · YOUTUBE: src is the video id · FILE: src is a key in this browser's file storage (video-file.ts) */
+export interface Video {
+  id: number;
+  kind: "SITE" | "YOUTUBE" | "FILE";
+  src: string;
+  poster: string | null;
+  title: Text;
+  text: Text;
+  credit: string | null;
+  userId: number;
+  /** the ad shown in the video */
+  listingId: number | null;
+  hidden: boolean;
+  views: number;
+  comments: VideoComment[];
+  createdAt: string;
+}
+
 export interface Db {
   version: string;
   session: number | null;
@@ -103,6 +159,13 @@ export interface Db {
   seen?: number[];
   conversations: Conversation[];
   reports: Report[];
+  /** missing until the admin changes something: see feed.ts */
+  news?: News[];
+  promos?: Promo[];
+  /** missing until somebody watches, shares or comments: see videos.ts */
+  videos?: Video[];
+  /** user id ("0" = guest) → video ids */
+  videoLikes?: Record<string, number[]>;
 }
 
 export const SORTS = ["newest", "price_asc", "price_desc", "popular"] as const;

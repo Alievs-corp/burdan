@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { Fragment, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { tr } from "@/lib/content";
 import { cityName, daysAgo, fmtDate, money, shortDay } from "@/lib/format";
@@ -58,13 +59,17 @@ export function ListingCard({ l, priority = false, home = false }: { l: Listing;
   );
 }
 
-export function CardGrid({ items, priority = 0 }: { items: Listing[]; priority?: number }) {
+/** `extras`: position → advertising or news placed after that many ads. */
+export function CardGrid({ items, priority = 0, extras = {} }: { items: Listing[]; priority?: number; extras?: Record<number, ReactNode> }) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 xl:grid-cols-4">
       {items.map((l, i) => (
-        <li key={l.id} className="min-w-0">
-          <ListingCard l={l} priority={i < priority} />
-        </li>
+        <Fragment key={l.id}>
+          <li className="min-w-0">
+            <ListingCard l={l} priority={i < priority} />
+          </li>
+          {extras[i + 1] && <li className="min-w-0">{extras[i + 1]}</li>}
+        </Fragment>
       ))}
     </ul>
   );

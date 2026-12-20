@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useRequireAuth } from "@/lib/use-require-auth";
+import { Rail } from "../home/rail";
 import { Icon } from "../icons";
 import { LangRow } from "../site/lang";
 import { UserMenu } from "../site/user-menu";
@@ -67,11 +68,14 @@ export function DashShell({ kind, children }: { kind: "seller" | "admin"; childr
           { href: "/admin/users", label: t("users"), icon: "users" },
           { href: "/admin/listings", label: t("allListings"), icon: "grid" },
           { href: "/admin/categories", label: t("categories"), icon: "tag" },
+          { href: "/admin/news", label: t("newsNav"), icon: "news" },
+          { href: "/admin/videos", label: t("videosNav"), icon: "video" },
+          { href: "/admin/ads", label: t("promos"), icon: "megaphone" },
           { href: "/admin/reports", label: t("reports"), icon: "flag" },
         ];
 
   const brand = (
-    <Link href={kind === "seller" ? "/cabinet" : "/admin"} className="flex min-h-11 items-center gap-3 text-panel-ink">
+    <Link href="/" className="flex min-h-11 items-center gap-3 text-panel-ink">
       <Wordmark zone="dashboard" size={22} />
       <span className="rounded-[40px] border border-panel-line px-2.5 py-0.5 text-[12px] tracking-[0.01em] text-panel-mute">{kind === "seller" ? t("seller") : t("admin")}</span>
     </Link>
@@ -96,8 +100,9 @@ export function DashShell({ kind, children }: { kind: "seller" | "admin"; childr
   );
 
   return (
-    <div data-zone="dashboard" className="min-h-dvh bg-panel text-panel-ink">
-      <div className="lg:grid lg:grid-cols-[256px_1fr]">
+    <div data-zone="dashboard" className="min-h-dvh bg-panel text-panel-ink lg:flex">
+      <Rail />
+      <div className="min-w-0 flex-1 lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-panel-line/60 bg-white px-4 py-6 lg:flex" aria-label={kind === "seller" ? t("seller") : t("admin")}>
           <div className="px-2">{brand}</div>
           <nav className="flex-1">
@@ -112,18 +117,18 @@ export function DashShell({ kind, children }: { kind: "seller" | "admin"; childr
         </aside>
 
         <div className="min-w-0">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-panel-line/60 bg-white/90 px-4 backdrop-blur-[20px] sm:px-6 lg:justify-end lg:px-10">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-panel-line/60 bg-white/90 px-4 backdrop-blur-[20px] sm:px-6 lg:hidden">
             <button
               type="button"
               onClick={() => setDrawer(true)}
               aria-expanded={drawer}
               aria-controls={drawerId}
               aria-label={t("openMenu")}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-panel-line lg:hidden"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-panel-line"
             >
               <Icon name="menu" size={20} />
             </button>
-            <div className="lg:hidden">{brand}</div>
+            {brand}
             <UserMenu avatarOnlyOnPhones />
           </header>
 
