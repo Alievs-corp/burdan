@@ -6,9 +6,9 @@ export const dynamic = "force-static";
 /** Plain-language site summary for LLM crawlers (llmstxt.org). */
 export function GET() {
   const cats = seedDb.categories.map((c) => `- [${c.nameEn} / ${c.nameAz}](${SITE_URL}/en/c/${c.slug})`).join("\n");
-  const body = `# Satış
+  const body = `# Burdan.az
 
-> Satış is a classifieds site for Azerbaijan. People post free ads to sell cars, property, phones, electronics, furniture, clothes, pets and more; buyers call or message the seller directly. Prices are in Azerbaijani manat (AZN). This is a demo version with sample ads.
+> Burdan.az is a classifieds site for Azerbaijan. People post free ads to sell cars, property, phones, electronics, furniture, clothes, pets and more; buyers call or message the seller directly. Prices are in Azerbaijani manat (AZN). This is a demo version with sample ads.
 
 ## Categories
 ${cats}

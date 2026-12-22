@@ -55,7 +55,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       "@id": `${SITE_URL}/#org`,
       name: SITE_NAME,
       url: SITE_URL,
-      logo: `${SITE_URL}/icon.svg`,
+      logo: `${SITE_URL}/brand/icon.png`,
       description: tm("description"),
       areaServed: { "@type": "Country", name: "Azerbaijan" },
     },

@@ -23,9 +23,9 @@ const SEED_NEWS: News[] = [
     topic: "SITE",
     title: { az: "Sayt artıq rus dilində də işləyir", ru: "Сайт теперь работает и на русском языке", en: "The site is now available in Russian" },
     body: {
-      az: "Satış indi üç dildədir: Azərbaycan, rus və ingilis. Sayt ilk açılışda telefonunun və ya kompüterinin dilini seçir.\n\nDili istənilən vaxt menyudan dəyişə bilərsən.",
-      ru: "Satış работает на трёх языках: азербайджанском, русском и английском. При первом открытии сайт выбирает язык вашего телефона или компьютера.\n\nЯзык можно сменить в меню в любой момент.",
-      en: "Satış now works in three languages: Azerbaijani, Russian and English. On your first visit it follows the language of your phone or computer.\n\nYou can change the language in the menu at any time.",
+      az: "Burdan.az indi üç dildədir: Azərbaycan, rus və ingilis. Sayt ilk açılışda telefonunun və ya kompüterinin dilini seçir.\n\nDili istənilən vaxt menyudan dəyişə bilərsən.",
+      ru: "Burdan.az работает на трёх языках: азербайджанском, русском и английском. При первом открытии сайт выбирает язык вашего телефона или компьютера.\n\nЯзык можно сменить в меню в любой момент.",
+      en: "Burdan.az now works in three languages: Azerbaijani, Russian and English. On your first visit it follows the language of your phone or computer.\n\nYou can change the language in the menu at any time.",
     },
     photo: { id: 2, url: "/photos/b-iphone15-0.webp", credit: "IPHONE 15 · CC BY-SA 4.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Apple_iPhone_15_Pro.jpg" },
     published: true,

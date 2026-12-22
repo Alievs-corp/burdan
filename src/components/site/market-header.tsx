@@ -9,7 +9,7 @@ import { Wordmark } from "../ui";
 import { LangMenu } from "./lang";
 import { UserMenu } from "./user-menu";
 
-/** Phones and tablets only; from 1024px the side rail does this job. Wordmark (coral dot) · search capsule · language, account.
+/** Phones and tablets only; from 1024px the side rail does this job. Logo · search capsule · language, account.
  *  Phones show only the red search button; tapping it opens the field across the whole header. */
 export function MarketHeader({ initialQuery = "" }: { initialQuery?: string }) {
   const t = useTranslations("Nav");
@@ -36,8 +36,8 @@ export function MarketHeader({ initialQuery = "" }: { initialQuery?: string }) {
   return (
     <header className="sticky top-0 z-40 border-b border-hair bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85 lg:hidden">
       <div className="mx-auto flex h-[72px] max-w-[1440px] items-center gap-3 px-4 sm:h-20 sm:gap-6 sm:px-6 lg:px-10">
-        <Link href="/" className={`flex min-h-11 shrink-0 items-center text-hof ${open ? "max-sm:hidden" : ""}`} aria-label="Satış">
-          <Wordmark zone="market" size={24} />
+        <Link href="/" className={`flex min-h-11 shrink-0 items-center text-hof ${open ? "max-sm:hidden" : ""}`} aria-label="Burdan.az">
+          <Wordmark height={44} className="max-sm:h-auto max-sm:w-[min(150px,calc(100vw-235px))]" />
         </Link>
 
         <form

@@ -76,7 +76,7 @@ export function DashShell({ kind, children }: { kind: "seller" | "admin"; childr
 
   const brand = (
     <Link href="/" className="flex min-h-11 items-center gap-3 text-panel-ink">
-      <Wordmark zone="dashboard" size={22} />
+      <Wordmark height={32} />
       <span className="rounded-[40px] border border-panel-line px-2.5 py-0.5 text-[12px] tracking-[0.01em] text-panel-mute">{kind === "seller" ? t("seller") : t("admin")}</span>
     </Link>
   );

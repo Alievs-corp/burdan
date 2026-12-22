@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Icon } from "../icons";
@@ -35,10 +36,8 @@ export function Rail({ banner = false }: { banner?: boolean }) {
     <aside className="relative z-[45] hidden w-16 shrink-0 border-r border-hair bg-white lg:block" aria-label={t("menu")}>
       {/* minus the banner: otherwise the account button would start below the screen edge */}
       <div className={`sticky top-0 flex flex-col items-center py-4 short:py-2 ${banner ? "h-[calc(100dvh-3rem)]" : "h-dvh"}`}>
-        <Link href="/" aria-label={`Satış — ${t("home")}`} className="mb-5 flex size-12 shrink-0 items-center short:mb-1 short:size-10 justify-center">
-          <span aria-hidden="true" className="relative flex size-9 items-center justify-center rounded-[12px] bg-black text-[17px] font-semibold text-white" translate="no">
-            s<span className="absolute bottom-1.5 right-1.5 size-1.5 rounded-full bg-violet" />
-          </span>
+        <Link href="/" aria-label={`Burdan.az — ${t("home")}`} className="mb-5 flex size-12 shrink-0 items-center short:mb-1 short:size-10 justify-center">
+          <Image src="/brand/icon.png" alt="" width={40} height={40} className="size-10" />
         </Link>
         <nav className="flex flex-col items-center gap-1">
           {items.map((it) => {
@@ -75,8 +74,8 @@ export function Rail({ banner = false }: { banner?: boolean }) {
 export function PhoneBar() {
   return (
     <div className="flex h-16 items-center justify-between px-4 lg:hidden">
-      <Link href="/" className="flex min-h-11 items-center" aria-label="Satış">
-        <Wordmark size={22} />
+      <Link href="/" className="flex min-h-11 items-center" aria-label="Burdan.az">
+        <Wordmark height={42} className="max-sm:h-auto max-sm:w-[min(151px,calc(100vw-185px))]" />
       </Link>
       <div className="flex items-center gap-1">
         <LangMenu />

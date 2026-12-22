@@ -19,14 +19,10 @@ export function Photo({ src, alt, ...rest }: Omit<ImageProps, "src"> & { src: st
   return <Image src={src} alt={alt} unoptimized={!src.startsWith("/")} onError={() => setBroken(true)} {...rest} />;
 }
 
-export function Wordmark({ zone = "discovery", className = "", size }: { zone?: "discovery" | "market" | "dashboard"; className?: string; size?: number }) {
-  const dot = zone === "market" ? "bg-coral" : "bg-violet";
-  return (
-    <span className={`inline-flex items-baseline font-semibold ${className}`} style={{ fontSize: size, letterSpacing: "-0.055em" }} translate="no">
-      satış
-      <span aria-hidden="true" className={`ml-[0.08em] inline-block size-[0.24em] rounded-full ${dot}`} />
-    </span>
-  );
+/** The Burdan.az logo; its size is set by height, the width follows (1551 × 430 source). */
+export function Wordmark({ height, className = "" }: { height: number; className?: string }) {
+  const width = Math.round((height * 1551) / 430);
+  return <Image src="/brand/logo.webp" alt="Burdan.az" width={width} height={height} loading="eager" className={`max-w-none shrink-0 ${className}`} />;
 }
 
 export function Avatar({ name, size = 40, className = "" }: { name: string; size?: number; className?: string }) {

@@ -21,7 +21,7 @@ export function HomeView() {
   const promo = activePromos(db, "HOME")[0];
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-14 pt-2 sm:px-6 lg:px-8 lg:pt-6 2xl:max-w-[1440px]">
-      <h1 className="sr-only">Satış — {t("tagline")}</h1>
+      <h1 className="sr-only">Burdan.az — {t("tagline")}</h1>
       <SearchForm />
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         {videos.length > 0 && (

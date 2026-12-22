@@ -13,9 +13,9 @@ import { useErrorText, useToast } from "../providers";
 import { Spinner } from "../ui";
 
 const DEMO_ACCOUNTS = [
-  { key: "demoBuyer", email: "aysel@satis.example", icon: "user", home: "/" },
-  { key: "demoSeller", email: "rashad@satis.example", icon: "tag", home: "/cabinet" },
-  { key: "demoAdmin", email: "admin@satis.example", icon: "shield", home: "/admin" },
+  { key: "demoBuyer", email: "aysel@burdan.example", icon: "user", home: "/" },
+  { key: "demoSeller", email: "rashad@burdan.example", icon: "tag", home: "/cabinet" },
+  { key: "demoAdmin", email: "admin@burdan.example", icon: "shield", home: "/admin" },
 ] as const;
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {

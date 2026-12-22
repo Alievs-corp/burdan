@@ -21,7 +21,7 @@ export function Footer({ tone }: { tone: "discovery" | "market" }) {
     <footer className={dark ? "bg-slate-ink text-[#d6d1ce]" : "border-t border-hair bg-faint text-foggy"}>
       <div className={`mx-auto grid gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1.6fr_1fr] ${wrap}`}>
         <div className="max-w-sm">
-          <Wordmark zone={dark ? "discovery" : "market"} size={26} className={dark ? "text-white" : "text-hof"} />
+          <Wordmark height={64} />
           <p className="mt-4 text-[14px] leading-relaxed">{t("about")}</p>
         </div>
         <div>

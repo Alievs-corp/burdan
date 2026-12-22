@@ -136,7 +136,7 @@ export function Hero({ featured, categories }: { featured: Listing[]; categories
 
       <div className="relative z-10 mt-4 text-center sm:mt-2">
         <h1 id="hero-title" className="flex justify-center">
-          <Wordmark className="text-[52px] leading-none sm:text-[72px]" />
+          <Wordmark height={120} className="max-sm:h-auto max-sm:w-[290px]" />
           <span className="sr-only"> — {t("tagline")}</span>
         </h1>
         <p className="mx-auto mt-4 max-w-[30rem] text-[16px] leading-[1.38] tracking-tight-16 text-stone" aria-hidden="true">

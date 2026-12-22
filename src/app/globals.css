@@ -4,11 +4,11 @@
 @custom-variant short (@media (max-height: 660px));
 
 /*
- * Satış runs on three deliberate "zones", each with ONE accent:
+ * Burdan.az runs on three deliberate "zones", each with ONE accent:
  *  - discovery (home)      : canvas mist, pillow-soft 28px cards, violet #5433eb
  *  - market (browse → contact): white gallery, 12px photo cards, coral used only for actions
  *  - dashboard (seller/admin): mist canvas, white cards, violet accent
- * The wordmark dot takes the accent of the zone you are in.
+ * The logo (public/brand, built by scripts/gen-logo.mjs) looks the same in every zone.
  * AA notes: coral text-bearing buttons use the deeper #d90b3e (white text 4.9:1); muted greys darkened to ≥ 4.5:1.
  */
 @theme {
