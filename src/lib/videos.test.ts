@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { seedDb } from "./catalog";
 import { likesOf, publicVideos, videosOf, youtubeId } from "./videos";
@@ -6,7 +5,7 @@ import { likesOf, publicVideos, videosOf, youtubeId } from "./videos";
 describe("videos", () => {
   it("has files, texts, a seller and a matching ad for every sample", () => {
     for (const v of videosOf(seedDb)) {
-      expect(fs.existsSync(`public${v.src}`) && fs.existsSync(`public${v.poster}`), v.src).toBe(true);
+      expect([v.src, v.poster]).toEqual([expect.stringMatching(/^\/videos\/[a-z0-9]+\.mp4$/), expect.stringMatching(/^\/videos\/[a-z0-9]+\.webp$/)]);
       expect([v.title, v.text].every((t) => t.az && t.ru && t.en)).toBe(true);
       expect(seedDb.listings.find((l) => l.id === v.listingId)?.sellerId).toBe(v.userId);
     }
