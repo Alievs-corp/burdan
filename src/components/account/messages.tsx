@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { tr } from "@/lib/content";
 import { userOf } from "@/lib/catalog";
@@ -9,8 +9,18 @@ import { fmtDate, money, shortDay } from "@/lib/format";
 import { markRead, sendMessage, useDb } from "@/lib/store";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Icon } from "../icons";
-import { useAct } from "../providers";
-import { Avatar, Loading, Photo } from "../ui";
+import { useRun } from "../providers";
+import { Avatar, Loading, Photo, Spinner } from "../ui";
+
+function ListingLink({ id, children }: { id: number | null; children: ReactNode }) {
+  const look = "flex min-w-0 items-center gap-3";
+  if (id === null) return <div className={look}>{children}</div>;
+  return (
+    <Link href={`/listing/${id}`} className={look}>
+      {children}
+    </Link>
+  );
+}
 
 /** Buyer ↔ seller threads: list on the left, conversation on the right (one at a time on phones). */
 export function Messages({ activeId }: { activeId?: number }) {
@@ -19,7 +29,7 @@ export function Messages({ activeId }: { activeId?: number }) {
   const locale = useLocale();
   const db = useDb();
   const { allowed, user } = useRequireAuth();
-  const act = useAct();
+  const { run, busy } = useRun();
   const [text, setText] = useState("");
   const thread = useRef<HTMLDivElement>(null);
 
@@ -37,19 +47,24 @@ export function Messages({ activeId }: { activeId?: number }) {
   const active = convos.find((c) => c.id === activeId);
   const lastId = active?.last.id;
 
+  const unread = !!active?.unread;
+
   useEffect(() => {
-    if (!allowed || !activeId || !lastId) return;
-    act(() => markRead(activeId));
+    // in the background: without a connection the thread simply stays unread until the next message or visit
+    if (activeId && lastId && unread) markRead(activeId).catch(() => {});
+  }, [activeId, lastId, unread]);
+  useEffect(() => {
     // scroll only the thread, never the page
-    thread.current?.scrollTo({ top: thread.current.scrollHeight });
-  }, [allowed, activeId, lastId, act]);
+    if (lastId) thread.current?.scrollTo({ top: thread.current.scrollHeight });
+  }, [activeId, lastId]);
 
   if (!allowed || !user) return <Loading />;
 
-  const send = (e: FormEvent) => {
+  const send = async (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim() || !activeId) return;
-    if (act(() => sendMessage(activeId, text.trim()))) setText("");
+    // what was typed while the message was on its way stays
+    if (await run(() => sendMessage(activeId, text.trim()))) setText((cur) => (cur === text ? "" : cur));
   };
 
   return (
@@ -94,7 +109,8 @@ export function Messages({ activeId }: { activeId?: number }) {
                 <Link href="/messages" className="-ml-1 flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-faint md:hidden" aria-label={tc("back")}>
                   <Icon name="chevronLeft" />
                 </Link>
-                <Link href={`/listing/${active.listing.id}`} className="flex min-w-0 items-center gap-3">
+                {/* a deleted ad has no page any more */}
+                <ListingLink id={active.listing.deleted ? null : active.listing.id}>
                   <span className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-deco">
                     <Photo src={active.listing.photos[0]?.url} alt="" fill sizes="44px" className="object-cover" />
                   </span>
@@ -104,9 +120,10 @@ export function Messages({ activeId }: { activeId?: number }) {
                     </span>
                     <span className="num block truncate text-[13px] text-foggy">
                       {money(active.listing.price, locale)} · {tr(active.listing.title, locale)}
+                      {active.listing.deleted && ` · ${t("listingDeleted")}`}
                     </span>
                   </span>
-                </Link>
+                </ListingLink>
               </header>
               <div ref={thread} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
                 {active.messages.map((m) => {
@@ -138,8 +155,8 @@ export function Messages({ activeId }: { activeId?: number }) {
                   placeholder={t("placeholder")}
                   className="market-input !min-h-12 min-w-0 flex-1 resize-none !rounded-[24px] !py-3"
                 />
-                <button type="submit" disabled={!text.trim()} aria-label={tc("send")} className="flex size-12 shrink-0 items-center justify-center rounded-full bg-hof text-white disabled:opacity-40">
-                  <Icon name="arrowUp" size={20} strokeWidth={2} />
+                <button type="submit" disabled={!text.trim() || busy()} aria-label={tc("send")} className="flex size-12 shrink-0 items-center justify-center rounded-full bg-hof text-white disabled:opacity-40">
+                  {busy() ? <Spinner /> : <Icon name="arrowUp" size={20} strokeWidth={2} />}
                 </button>
               </form>
             </>

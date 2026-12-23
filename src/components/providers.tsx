@@ -42,9 +42,9 @@ export function useAct() {
   const { toast } = useToast();
   const text = useErrorText();
   return useCallback(
-    (fn: () => void, ok?: string) => {
+    async (fn: () => unknown, ok?: string): Promise<boolean> => {
       try {
-        fn();
+        await fn();
         if (ok) toast(ok);
         return true;
       } catch (e) {
@@ -56,6 +56,26 @@ export function useAct() {
   );
 }
 
+/** useAct for buttons: a second click is ignored while the first request runs. `key` tells several buttons of a screen apart. */
+export function useRun() {
+  const act = useAct();
+  const live = useRef(new Set<string>());
+  const [keys, setKeys] = useState<string[]>([]);
+  const run = useCallback(
+    async (fn: () => unknown, ok?: string, key = ""): Promise<boolean> => {
+      if (live.current.has(key)) return false;
+      live.current.add(key);
+      setKeys([...live.current]);
+      const done = await act(fn, ok);
+      live.current.delete(key);
+      setKeys([...live.current]);
+      return done;
+    },
+    [act],
+  );
+  return { run, busy: (key = "") => keys.includes(key) };
+}
+
 export function useAuth() {
   const db = useDb();
   const ready = useReady();
@@ -65,14 +85,17 @@ export function useAuth() {
 
 export function useFavs(): Set<number> {
   const db = useDb();
-  const list = db.favs[String(db.session ?? 0)];
-  return useMemo(() => new Set(list ?? []), [list]);
+  return useMemo(() => new Set(db.favs), [db.favs]);
 }
 
-/** Conversations of the signed-in user that have a message they have not seen. */
+/** Conversations of the signed-in user that have a message they have not seen. Only those the message page can show. */
 export function useUnread(): number {
   const db = useDb();
   const { user } = useAuth();
   if (!user) return 0;
-  return db.conversations.filter((c) => (c.buyerId === user.id || c.sellerId === user.id) && (c.messages.at(-1)?.id ?? 0) > (c.readBy[user.id] ?? 0)).length;
+  return db.conversations.filter((c) => {
+    if (c.buyerId !== user.id && c.sellerId !== user.id) return false;
+    const other = c.buyerId === user.id ? c.sellerId : c.buyerId;
+    return (c.messages.at(-1)?.id ?? 0) > (c.readBy[user.id] ?? 0) && db.listings.some((l) => l.id === c.listingId) && db.users.some((u) => u.id === other);
+  }).length;
 }

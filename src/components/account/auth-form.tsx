@@ -8,9 +8,9 @@ import { CITIES, cityName, normalizePhone } from "@/lib/format";
 import { safeNext } from "@/lib/safe-next";
 import { login, register } from "@/lib/store";
 import type { User } from "@/lib/types";
-import { Icon } from "../icons";
 import { useErrorText, useToast } from "../providers";
 import { Spinner } from "../ui";
+import { PasswordField } from "./password-field";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const t = useTranslations("Auth");
@@ -23,7 +23,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", city: "Bakı" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [show, setShow] = useState(false);
   const set = (p: Partial<typeof form>) => setForm((f) => ({ ...f, ...p }));
 
   const run = async (action: () => Promise<User>) => {
@@ -92,32 +91,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             </div>
           </div>
         )}
-        <div>
-          <label htmlFor="f-password" className={label}>
-            {t("password")}
-          </label>
-          <div className="relative">
-            <input
-              id="f-password"
-              type={show ? "text" : "password"}
-              required
-              minLength={mode === "register" ? 8 : undefined}
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              value={form.password}
-              onChange={(e) => set({ password: e.target.value })}
-              aria-describedby={mode === "register" ? "pw-hint" : undefined}
-              className="market-input pr-12"
-            />
-            <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? t("hidePassword") : t("showPassword")} className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center text-foggy">
-              <Icon name={show ? "eyeOff" : "eye"} size={18} />
-            </button>
-          </div>
-          {mode === "register" && (
-            <p id="pw-hint" className="mt-1 text-[13px] text-foggy">
-              {t("passwordHint")}
-            </p>
-          )}
-        </div>
+        <PasswordField id="f-password" label={t("password")} fresh={mode === "register"} hint={mode === "register" ? t("passwordHint") : undefined} value={form.password} onChange={(password) => set({ password })} />
         {error && (
           <p role="alert" className="rounded-lg bg-[#fff0f2] px-4 py-3 text-[14px] text-[#9b0a2f]">
             {error}

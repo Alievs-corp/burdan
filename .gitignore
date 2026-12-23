@@ -14,5 +14,7 @@ AGENTS.md
 .vercel
 .env*
 
+# local database and uploads
+/.data/
 /public/photos/
 /public/videos/

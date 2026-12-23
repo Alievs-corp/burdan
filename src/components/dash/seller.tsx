@@ -8,26 +8,22 @@ import { cityName, fmtDate, money, num, shortDay } from "@/lib/format";
 import { deleteListing, setListingStatus, useDb } from "@/lib/store";
 import type { Listing } from "@/lib/types";
 import { Icon } from "../icons";
-import { Modal } from "../modal";
-import { useAct, useAuth, useUnread } from "../providers";
+import { useAuth, useRun, useUnread } from "../providers";
 import { Photo } from "../ui";
-import { Bars, Card, DButton, Empty, PageHead, Stat } from "./kit";
+import { Bars, Card, Confirm, DButton, Empty, PageHead, Stat } from "./kit";
 
 function useMyListings() {
   const db = useDb();
   const { user } = useAuth();
-  return db.listings.filter((l) => l.sellerId === user?.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return db.listings.filter((l) => l.sellerId === user?.id && !l.deleted).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export function SellerOverview() {
   const t = useTranslations("Dash");
   const locale = useLocale();
-  const db = useDb();
   const { user } = useAuth();
   const mine = useMyListings();
   const unread = useUnread();
-  const ids = new Set(mine.map((l) => l.id));
-  const saves = Object.values(db.favs).flat().filter((id) => ids.has(id)).length;
   const top = [...mine].sort((a, b) => b.views - a.views).slice(0, 6);
   return (
     <>
@@ -36,7 +32,7 @@ export function SellerOverview() {
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Stat label={t("activeListings")} value={String(mine.filter((l) => l.status === "ACTIVE").length)} hint={`${t("status_SOLD")}: ${mine.filter((l) => l.status === "SOLD").length}`} />
           <Stat label={t("totalViews")} value={String(mine.reduce((a, l) => a + l.views, 0))} />
-          <Stat label={t("saves")} value={String(saves)} />
+          <Stat label={t("saves")} value={String(mine.reduce((a, l) => a + l.saves, 0))} />
           <Stat label={t("unread")} value={String(unread)} />
         </div>
         <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
@@ -71,7 +67,7 @@ export function SellerListings() {
   const tc = useTranslations("Common");
   const tl = useTranslations("Listing");
   const locale = useLocale();
-  const act = useAct();
+  const { run, busy } = useRun();
   const mine = useMyListings();
   const [toDelete, setToDelete] = useState<Listing | null>(null);
   return (
@@ -110,7 +106,7 @@ export function SellerListings() {
                     {tc("edit")}
                   </Link>
                   {l.status !== "HIDDEN" && (
-                    <DButton variant="quiet" className="!px-4 !text-[14px]" onClick={() => act(() => setListingStatus(l.id, l.status === "SOLD" ? "ACTIVE" : "SOLD"), l.status === "SOLD" ? t("reactivated") : t("markedSold"))}>
+                    <DButton variant="quiet" className="!px-4 !text-[14px]" busy={busy(`sold${l.id}`)} onClick={() => run(() => setListingStatus(l.id, l.status === "SOLD" ? "ACTIVE" : "SOLD"), l.status === "SOLD" ? t("reactivated") : t("markedSold"), `sold${l.id}`)}>
                       {l.status === "SOLD" ? t("reactivate") : t("markSold")}
                     </DButton>
                   )}
@@ -123,17 +119,9 @@ export function SellerListings() {
           ))}
         </ul>
       )}
-      <Modal open={!!toDelete} onClose={() => setToDelete(null)} title={t("deleteConfirm")}>
-        <p className="text-panel-mute">{toDelete && tr(toDelete.title, locale)}</p>
-        <div className="mt-6 flex justify-end gap-2">
-          <DButton variant="quiet" onClick={() => setToDelete(null)}>
-            {tc("cancel")}
-          </DButton>
-          <DButton variant="danger" onClick={() => toDelete && act(() => deleteListing(toDelete.id), t("deleted")) && setToDelete(null)}>
-            {tc("delete")}
-          </DButton>
-        </div>
-      </Modal>
+      {toDelete && (
+        <Confirm title={t("deleteConfirm")} text={tr(toDelete.title, locale)} action={tc("delete")} onClose={() => setToDelete(null)} onYes={() => run(() => deleteListing(toDelete.id), t("deleted"), "delete")} />
+      )}
     </>
   );
 }

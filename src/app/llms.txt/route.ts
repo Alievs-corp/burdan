@@ -1,14 +1,15 @@
-import { seedDb } from "@/lib/catalog";
+import { activeCategories } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/site";
+import { getPublicDb } from "@/server/view";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 /** Plain-language site summary for LLM crawlers (llmstxt.org). */
-export function GET() {
-  const cats = seedDb.categories.map((c) => `- [${c.nameEn} / ${c.nameAz}](${SITE_URL}/en/c/${c.slug})`).join("\n");
+export async function GET() {
+  const cats = activeCategories(await getPublicDb()).map((c) => `- [${c.nameEn} / ${c.nameAz}](${SITE_URL}/en/c/${c.slug})`).join("\n");
   const body = `# Burdan.az
 
-> Burdan.az is a classifieds site for Azerbaijan. People post free ads to sell cars, property, phones, electronics, furniture, clothes, pets and more; buyers call or message the seller directly. Prices are in Azerbaijani manat (AZN). This is a demo version with sample ads.
+> Burdan.az is a classifieds site for Azerbaijan. People post free ads to sell cars, property, phones, electronics, furniture, clothes, pets and more; buyers call or message the seller directly. Prices are in Azerbaijani manat (AZN).
 
 ## Categories
 ${cats}

@@ -1,11 +1,8 @@
 import { attrRows } from "./attrs";
 import { allTexts } from "./content";
 import { cityName } from "./format";
-import seed from "./seed.json";
-import type { Category, Db, Listing, SearchParams } from "./types";
+import type { Category, Db, Listing, Review, SearchParams } from "./types";
 
-/** The starting catalogue (scripts/gen-seed.mjs). Used for server rendering and as the first state in the browser. */
-export const seedDb = seed as unknown as Db;
 export const PAGE_SIZE = 12;
 
 const MAP: Record<string, string> = { ə: "e", ş: "s", ç: "c", ğ: "g", ı: "i", ö: "o", ü: "u", ё: "е" };
@@ -14,11 +11,13 @@ export const fold = (s: string) => s.toLocaleLowerCase("az").replace(/[əşçğ�
 
 export const activeCategories = (db: Db): Category[] => db.categories.filter((c) => c.active).sort((a, b) => a.sortOrder - b.sortOrder);
 export const categoryOf = (db: Db, l: Listing) => db.categories.find((c) => c.id === l.categoryId);
-export const mayBeLocal = (seeded: { id: number }[], id: number) => {
-  const last = Math.max(0, ...seeded.map((x) => x.id));
-  return id > last && id <= last + 1000;
-};
 export const userOf = (db: Db, id: number) => db.users.find((u) => u.id === id);
+
+/** Reviews about a seller, newest first, with the average rating (0 without reviews). */
+export function reviewsOf(db: Db, sellerId: number): { reviews: Review[]; average: number } {
+  const reviews = db.reviews.filter((r) => r.sellerId === sellerId).sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id);
+  return { reviews, average: reviews.length ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length : 0 };
+}
 
 /** What visitors can see: active ads of enabled sellers in active categories, newest first. */
 export function publicListings(db: Db): Listing[] {

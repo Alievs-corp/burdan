@@ -3,8 +3,9 @@ import az from "../../messages/az.json";
 import en from "../../messages/en.json";
 import ru from "../../messages/ru.json";
 import { ADS, tr } from "./content";
-import { fold, publicListings, search, seedDb } from "./catalog";
+import { fold, publicListings, reviewsOf, search } from "./catalog";
 import { money, normalizePhone } from "./format";
+import { seedDb } from "./seed-db";
 
 const keys = (o: object, p = ""): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" ? keys(v, `${p}${k}.`) : [p + k]));
 
@@ -60,11 +61,15 @@ describe("catalogue", () => {
 });
 
 describe("accounts", () => {
-  it("ships one admin, with a hashed password, and no other account that can sign in", () => {
-    expect(seedDb.session).toBeNull();
-    const open = seedDb.users.filter((u) => u.role === "ADMIN" || u.pass);
-    expect(open.map((u) => [u.email, u.role])).toEqual([["admin@burdan.az", "ADMIN"]]);
-    expect(open[0].pass?.hash).toMatch(/^[0-9a-f]{64}$/);
+  it("ships no admin and no password", () => {
+    expect(seedDb.users.every((u) => u.role === "USER")).toBe(true);
+    expect(JSON.stringify(seedDb)).not.toMatch(/"(pass|hash|salt)"/);
+  });
+  it("averages the reviews of one seller, newest first", () => {
+    const r = (id: number, sellerId: number, rating: number) => ({ id, sellerId, authorId: 2, rating, body: "Yaxşı", createdAt: `2026-12-2${id}T10:00:00` });
+    const db = { ...seedDb, reviews: [r(1, 3, 5), r(2, 3, 4), r(3, 4, 1)] };
+    expect(reviewsOf(db, 3)).toMatchObject({ average: 4.5, reviews: [{ id: 2 }, { id: 1 }] });
+    expect(reviewsOf(db, 5)).toEqual({ average: 0, reviews: [] });
   });
   it("keeps the author of every sample ad", () => {
     const ids = new Set(seedDb.users.map((u) => u.id));

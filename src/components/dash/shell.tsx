@@ -38,10 +38,10 @@ function NavList({ items, onNavigate }: { items: Item[]; onNavigate?: () => void
   );
 }
 
-/** Light shell for the seller dashboard and the admin panel. Sidebar ≥1024px, drawer below. */
-export function DashShell({ kind, children }: { kind: "seller" | "admin"; children: ReactNode }) {
+/** Light shell for the seller dashboard (the admin panel has its own: admin/shell.tsx). Sidebar ≥1024px, drawer below. */
+export function DashShell({ children }: { children: ReactNode }) {
   const t = useTranslations("Dash");
-  const { allowed, user, ready } = useRequireAuth(kind === "admin" ? "ADMIN" : undefined);
+  const { allowed, user, ready } = useRequireAuth();
   const [drawer, setDrawer] = useState(false);
   const drawerId = useId();
 
@@ -56,40 +56,23 @@ export function DashShell({ kind, children }: { kind: "seller" | "admin"; childr
     };
   }, [drawer]);
 
-  const items: Item[] =
-    kind === "seller"
-      ? [
-          { href: "/cabinet", label: t("overview"), icon: "chart", exact: true },
-          { href: "/cabinet/listings", label: t("listings"), icon: "grid" },
-          { href: "/messages", label: t("messages"), icon: "message" },
-        ]
-      : [
-          { href: "/admin", label: t("overview"), icon: "chart", exact: true },
-          { href: "/admin/users", label: t("users"), icon: "users" },
-          { href: "/admin/listings", label: t("allListings"), icon: "grid" },
-          { href: "/admin/categories", label: t("categories"), icon: "tag" },
-          { href: "/admin/news", label: t("newsNav"), icon: "news" },
-          { href: "/admin/videos", label: t("videosNav"), icon: "video" },
-          { href: "/admin/ads", label: t("promos"), icon: "megaphone" },
-          { href: "/admin/reports", label: t("reports"), icon: "flag" },
-        ];
+  const items: Item[] = [
+    { href: "/cabinet", label: t("overview"), icon: "chart", exact: true },
+    { href: "/cabinet/listings", label: t("listings"), icon: "grid" },
+    { href: "/messages", label: t("messages"), icon: "message" },
+  ];
 
   const brand = (
     <Link href="/" className="flex min-h-11 items-center gap-3 text-panel-ink">
       <Wordmark height={32} />
-      <span className="rounded-[40px] border border-panel-line px-2.5 py-0.5 text-[12px] tracking-[0.01em] text-panel-mute">{kind === "seller" ? t("seller") : t("admin")}</span>
+      <span className="rounded-[40px] border border-panel-line px-2.5 py-0.5 text-[12px] tracking-[0.01em] text-panel-mute">{t("seller")}</span>
     </Link>
   );
   const footer = (
     <div className="space-y-1 border-t border-panel-line pt-4">
-      {kind === "seller" && user?.role === "ADMIN" && (
+      {user?.role === "ADMIN" && (
         <Link href="/admin" className="flex min-h-11 items-center gap-3 rounded-[40px] px-4 text-[15px] text-panel-mute hover:text-panel-ink">
           <Icon name="shield" size={18} /> {t("admin")}
-        </Link>
-      )}
-      {kind === "admin" && (
-        <Link href="/cabinet" className="flex min-h-11 items-center gap-3 rounded-[40px] px-4 text-[15px] text-panel-mute hover:text-panel-ink">
-          <Icon name="chart" size={18} /> {t("seller")}
         </Link>
       )}
       <Link href="/" className="flex min-h-11 items-center gap-3 rounded-[40px] px-4 text-[15px] text-panel-mute hover:text-panel-ink">
@@ -103,15 +86,13 @@ export function DashShell({ kind, children }: { kind: "seller" | "admin"; childr
     <div data-zone="dashboard" className="min-h-dvh bg-panel text-panel-ink lg:flex">
       <Rail />
       <div className="min-w-0 flex-1 lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-panel-line/60 bg-white px-4 py-6 lg:flex" aria-label={kind === "seller" ? t("seller") : t("admin")}>
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-panel-line/60 bg-white px-4 py-6 lg:flex" aria-label={t("seller")}>
           <div className="px-2">{brand}</div>
           <nav className="flex-1">
             <NavList items={items} />
-            {kind === "seller" && (
-              <Link href="/cabinet/listings/new" className="mt-6 flex min-h-11 items-center justify-center gap-2 rounded-[32px] bg-violet px-5 text-[15px] text-white">
-                <Icon name="plus" size={18} /> {t("newListing")}
-              </Link>
-            )}
+            <Link href="/cabinet/listings/new" className="mt-6 flex min-h-11 items-center justify-center gap-2 rounded-[32px] bg-violet px-5 text-[15px] text-white">
+              <Icon name="plus" size={18} /> {t("newListing")}
+            </Link>
           </nav>
           {footer}
         </aside>
@@ -149,7 +130,7 @@ export function DashShell({ kind, children }: { kind: "seller" | "admin"; childr
       </div>
 
       {drawer && (
-        <div id={drawerId} className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={kind === "seller" ? t("seller") : t("admin")}>
+        <div id={drawerId} className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("seller")}>
           <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 bg-black/40" onClick={() => setDrawer(false)} />
           <div className="absolute inset-y-0 left-0 flex w-[min(300px,86vw)] animate-zone-in flex-col gap-8 overflow-y-auto border-r border-panel-line bg-white px-4 py-5">
             <div className="flex items-center justify-between px-2">
@@ -160,11 +141,9 @@ export function DashShell({ kind, children }: { kind: "seller" | "admin"; childr
             </div>
             <nav className="flex-1">
               <NavList items={items} onNavigate={() => setDrawer(false)} />
-              {kind === "seller" && (
-                <Link href="/cabinet/listings/new" className="mt-6 flex min-h-11 items-center justify-center gap-2 rounded-[32px] bg-violet px-5 text-[15px] text-white">
-                  <Icon name="plus" size={18} /> {t("newListing")}
-                </Link>
-              )}
+              <Link href="/cabinet/listings/new" className="mt-6 flex min-h-11 items-center justify-center gap-2 rounded-[32px] bg-violet px-5 text-[15px] text-white">
+                <Icon name="plus" size={18} /> {t("newListing")}
+              </Link>
             </nav>
             {footer}
           </div>

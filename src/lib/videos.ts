@@ -18,10 +18,11 @@ const sample = (id: number, name: string, listingId: number, userId: number, cre
   listingId,
   hidden: false,
   views: 0,
+  likes: 0,
   comments: [],
   createdAt,
 });
-const SEED_VIDEOS: Video[] = [
+export const SEED_VIDEOS: Video[] = [
   sample(6, "living", 1047, 7, "2026-12-19T10:00:00", { az: "3 otaqlı yeni tikili: otaqlara baxış", ru: "Трёхкомнатная новостройка: осмотр комнат", en: "3-room new-build flat: a look inside" }, "Shixart1985 (CC BY 2.0)"),
   sample(5, "ps5", 1037, 8, "2026-12-18T19:30:00", { az: "PlayStation 5 yaxından", ru: "PlayStation 5 вблизи", en: "PlayStation 5 up close" }, "Howardcorn33 (CC0), InclusiveGameLab, JDC808 (CC BY-SA 4.0)"),
   sample(4, "national", 1030, 4, "2026-12-18T12:00:00", { az: "Azərbaycan milli geyimi", ru: "Азербайджанский национальный костюм", en: "Azerbaijani national dress" }, "Interfase (Public domain)"),
@@ -30,7 +31,7 @@ const SEED_VIDEOS: Video[] = [
   sample(1, "guitar", 1028, 8, "2026-12-15T15:00:00", { az: "Akustik gitara Walden", ru: "Акустическая гитара Walden", en: "Walden acoustic guitar" }, "Elmschrat (CC BY-SA 4.0), CC0"),
 ];
 
-export const videosOf = (db: Db): Video[] => db.videos ?? SEED_VIDEOS;
+export const videosOf = (db: Db): Video[] => db.videos;
 /** Newest first, hidden ones included. */
 export const allVideos = (db: Db) => [...videosOf(db)].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id);
 /** What visitors can see: nothing hidden, nothing from blocked accounts. */
@@ -38,7 +39,6 @@ export function publicVideos(db: Db) {
   const on = new Set(db.users.filter((u) => u.enabled).map((u) => u.id));
   return allVideos(db).filter((v) => !v.hidden && on.has(v.userId));
 }
-export const likesOf = (db: Db, id: number) => Object.values(db.videoLikes ?? {}).filter((ids) => ids.includes(id)).length;
 
 /** The id in any usual YouTube address (watch, youtu.be, shorts, live, embed); null for everything else. */
 export function youtubeId(link: string): string | null {

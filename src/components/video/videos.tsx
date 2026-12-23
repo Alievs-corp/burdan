@@ -8,7 +8,7 @@ import { pick } from "@/lib/feed";
 import { daysAgo, fmtDate, num } from "@/lib/format";
 import { useDb, useReady } from "@/lib/store";
 import type { Video } from "@/lib/types";
-import { likesOf, publicVideos } from "@/lib/videos";
+import { publicVideos } from "@/lib/videos";
 import { Icon } from "../icons";
 import { useAuth } from "../providers";
 import { Avatar, Photo } from "../ui";
@@ -51,7 +51,7 @@ export function VideoBar({ q, onQ }: { q?: string; onQ?: (q: string) => void }) 
       <button type="button" disabled={!ready} onClick={() => (user ? setOpen(true) : router.push("/login?next=/videos"))} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-violet px-4 text-[14px] font-medium text-white hover:bg-violet-deep">
         <Icon name="videoPlus" size={20} /> {t("share")}
       </button>
-      {open && <ShareVideo onClose={() => setOpen(false)} />}
+      {open && user && <ShareVideo onClose={() => setOpen(false)} />}
     </div>
   );
 }
@@ -97,13 +97,12 @@ export function VideoList() {
   const db = useDb();
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<(typeof TABS)[number]>("new");
-  const mine = db.videoLikes?.[String(db.session ?? 0)] ?? [];
   const words = fold(q).split(/\s+/).filter(Boolean);
   const items = publicVideos(db).filter((v) => {
     const text = fold([...Object.values(v.title), ...Object.values(v.text), userOf(db, v.userId)?.name ?? ""].join(" "));
-    return words.every((w) => text.includes(w)) && (tab !== "liked" || mine.includes(v.id));
+    return words.every((w) => text.includes(w)) && (tab !== "liked" || db.videoLikes.includes(v.id));
   });
-  if (tab === "popular") items.sort((a, b) => b.views - a.views || likesOf(db, b.id) - likesOf(db, a.id));
+  if (tab === "popular") items.sort((a, b) => b.views - a.views || b.likes - a.likes);
   return (
     <div className="min-h-[70dvh] bg-white text-hof">
       <div className="mx-auto max-w-[1600px] px-4 pb-14 sm:px-6">

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { initials } from "@/lib/format";
 import { Icon } from "./icons";
 
-/** next/image for catalogue photos; photos picked by visitors are data URLs and bypass the optimiser. */
+/** next/image for photos of this site; other addresses (YouTube stills, previews of a picked file) bypass the optimiser. */
 export function Photo({ src, alt, ...rest }: Omit<ImageProps, "src"> & { src: string | null | undefined }) {
   const [broken, setBroken] = useState(false);
   if (!src || broken) {

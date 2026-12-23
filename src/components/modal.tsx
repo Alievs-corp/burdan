@@ -27,7 +27,11 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
         const f = [...panel.current.querySelectorAll<HTMLElement>("a[href], button:not(:disabled), input, textarea, select")];
         if (!f.length) return;
         const [a, z] = [f[0], f[f.length - 1]];
-        if (e.shiftKey && document.activeElement === a) {
+        // a button that was switched off while its request ran may have lost the focus
+        if (!panel.current.contains(document.activeElement)) {
+          e.preventDefault();
+          a.focus();
+        } else if (e.shiftKey && document.activeElement === a) {
           e.preventDefault();
           z.focus();
         } else if (!e.shiftKey && document.activeElement === z) {

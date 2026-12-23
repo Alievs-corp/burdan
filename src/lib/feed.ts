@@ -1,10 +1,7 @@
 import type { Db, News, Promo, PromoPlace, Text } from "./types";
 
-/*
- * News and advertising. The starting items are about the site itself; the admin adds the rest in /admin/news and /admin/ads.
- * A database saved before this section existed has no `news` / `promos` yet and gets the starting items.
- */
-const SEED_NEWS: News[] = [
+/* News and advertising. An empty database starts with these items; the admin adds the rest in /admin/news and /admin/ads. */
+export const SEED_NEWS: News[] = [
   {
     id: 3,
     topic: "SITE",
@@ -46,7 +43,7 @@ const SEED_NEWS: News[] = [
   },
 ];
 
-const SEED_PROMOS: Promo[] = [
+export const SEED_PROMOS: Promo[] = [
   {
     id: 1,
     title: { az: "Elanını pulsuz yerləşdir", ru: "Подайте объявление бесплатно", en: "Post your ad for free" },
@@ -58,8 +55,8 @@ const SEED_PROMOS: Promo[] = [
   },
 ];
 
-export const newsOf = (db: Db): News[] => db.news ?? SEED_NEWS;
-export const promosOf = (db: Db): Promo[] => db.promos ?? SEED_PROMOS;
+export const newsOf = (db: Db): News[] => db.news;
+export const promosOf = (db: Db): Promo[] => db.promos;
 
 /** Newest first, drafts included. */
 export const allNews = (db: Db) => [...newsOf(db)].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id);

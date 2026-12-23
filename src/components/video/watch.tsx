@@ -9,46 +9,45 @@ import { pick } from "@/lib/feed";
 import { money, num } from "@/lib/format";
 import { commentVideo, countVideoView, deleteVideo, deleteVideoComment, toggleVideoLike, useDb } from "@/lib/store";
 import type { Video } from "@/lib/types";
-import { readVideoFile } from "@/lib/video-file";
-import { allVideos, likesOf, publicVideos } from "@/lib/videos";
+import { allVideos, publicVideos } from "@/lib/videos";
 import { Confirm } from "../dash/kit";
 import { Icon } from "../icons";
-import { useAct, useAuth, useToast } from "../providers";
-import { Avatar, Loading, Photo } from "../ui";
+import { useAct, useAuth, useRun, useToast } from "../providers";
+import { Avatar, Loading, Photo, Spinner } from "../ui";
 import { useVideoMeta, VideoBar, VideoCard } from "./videos";
 
 function Player({ v, title }: { v: Video; title: string }) {
-  const t = useTranslations("Video");
-  // a picked file is read from this browser's storage; null = not here
-  const [local, setLocal] = useState<string | null>();
-  useEffect(() => {
-    if (v.kind !== "FILE") return;
-    let url = "";
-    let gone = false;
-    readVideoFile(v.src)
-      .catch(() => undefined)
-      .then((blob) => {
-        if (gone) return;
-        if (blob) url = URL.createObjectURL(blob);
-        setLocal(url || null);
-      });
-    return () => {
-      gone = true;
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [v.kind, v.src]);
-
-  const src = v.kind === "SITE" ? v.src : local;
   return (
     <div className="relative aspect-video overflow-hidden bg-black max-sm:-mx-4 sm:rounded-card">
       {v.kind === "YOUTUBE" ? (
         <iframe src={`https://www.youtube-nocookie.com/embed/${v.src}?autoplay=1&rel=0`} title={title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen className="absolute inset-0 size-full border-0" />
-      ) : src ? (
-        <video src={src} poster={v.poster ?? undefined} controls autoPlay playsInline aria-label={title} className="absolute inset-0 size-full" />
       ) : (
-        src === null && <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-white">{t("fileMissing")}</p>
+        <video key={v.src} src={v.src} poster={v.poster ?? undefined} controls autoPlay playsInline aria-label={title} className="absolute inset-0 size-full" />
       )}
     </div>
+  );
+}
+
+function LikeButton({ v, className }: { v: Video; className: string }) {
+  const t = useTranslations("Video");
+  const locale = useLocale();
+  const act = useAct();
+  const stored = useDb().videoLikes.includes(v.id);
+  // shows the new state at once; an error turns it back
+  const [wanted, setWanted] = useState<boolean | null>(null);
+  const liked = wanted ?? stored;
+  const likes = v.likes + Number(liked) - Number(stored);
+  const onClick = async () => {
+    if (wanted !== null) return;
+    setWanted(!stored);
+    await act(() => toggleVideoLike(v.id));
+    setWanted(null);
+  };
+  return (
+    <button type="button" aria-pressed={liked} aria-label={`${t("like")}: ${likes}`} onClick={onClick} className={className}>
+      <Icon name="thumb" size={20} fill={liked ? "currentColor" : "none"} />
+      <span className="num">{num(likes, locale)}</span>
+    </button>
   );
 }
 
@@ -57,12 +56,13 @@ function Comments({ v }: { v: Video }) {
   const tc = useTranslations("Common");
   const db = useDb();
   const { user } = useAuth();
-  const act = useAct();
+  const { run, busy } = useRun();
   const { when } = useVideoMeta();
   const [text, setText] = useState("");
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (text.trim() && act(() => commentVideo(v.id, text.trim()))) setText("");
+    // what was typed while the comment was on its way stays
+    if (text.trim() && (await run(() => commentVideo(v.id, text.trim())))) setText((cur) => (cur === text ? "" : cur));
   };
   return (
     <section aria-labelledby="comments" className="mt-8">
@@ -79,7 +79,8 @@ function Comments({ v }: { v: Video }) {
             <textarea id="comment" rows={1} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("addComment")} className="block min-h-11 w-full border-b border-deco bg-transparent py-2 text-[16px] [field-sizing:content] placeholder:text-foggy focus:border-hof focus:outline-none" />
             {text.trim() && (
               <div className="mt-2 flex justify-end">
-                <button type="submit" className="min-h-11 rounded-full bg-violet px-5 text-[14px] font-medium text-white hover:bg-violet-deep">
+                <button type="submit" disabled={busy()} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-violet px-5 text-[14px] font-medium text-white hover:bg-violet-deep disabled:opacity-60">
+                  {busy() && <Spinner className="!size-4" />}
                   {tc("send")}
                 </button>
               </div>
@@ -107,8 +108,8 @@ function Comments({ v }: { v: Video }) {
                 <p className="mt-0.5 whitespace-pre-line break-words text-[15px]">{c.body}</p>
               </div>
               {user && (user.id === c.userId || user.role === "ADMIN") && (
-                <button type="button" onClick={() => act(() => deleteVideoComment(v.id, c.id))} aria-label={`${tc("delete")}: ${c.body.slice(0, 60)}`} className="flex size-11 shrink-0 items-center justify-center rounded-full text-foggy hover:bg-faint">
-                  <Icon name="trash" size={16} />
+                <button type="button" disabled={busy(`${c.id}`)} onClick={() => run(() => deleteVideoComment(v.id, c.id), undefined, `${c.id}`)} aria-label={`${tc("delete")}: ${c.body.slice(0, 60)}`} className="flex size-11 shrink-0 items-center justify-center rounded-full text-foggy hover:bg-faint">
+                  {busy(`${c.id}`) ? <Spinner className="!size-4" /> : <Icon name="trash" size={16} />}
                 </button>
               )}
             </li>
@@ -131,19 +132,21 @@ export function Watch({ id }: { id: number }) {
   const act = useAct();
   const { when, views } = useVideoMeta();
   const [asking, setAsking] = useState(false);
-
-  useEffect(() => countVideoView(id), [id]);
+  const [deleted, setDeleted] = useState(false);
 
   const open = publicVideos(db);
   const staff = user?.role === "ADMIN";
   const v = (staff ? allVideos(db) : open).find((x) => x.id === id);
   const others = open.filter((x) => x.id !== id).slice(0, 12);
-  if (!v && !ready) return <Loading />;
+  const counts = ready && !!v && v.userId !== user?.id;
+  useEffect(() => {
+    if (counts) countVideoView(id);
+  }, [counts, id]);
+  if ((!v && !ready) || deleted) return <Loading />;
 
   const title = v ? pick(v.title, locale) : "";
   const author = (v && userOf(db, v.userId)?.name) ?? "";
   const ad = v?.listingId ? publicListings(db).find((l) => l.id === v.listingId) : undefined;
-  const liked = !!db.videoLikes?.[String(db.session ?? 0)]?.includes(id);
   const share = async () => {
     const url = window.location.href;
     try {
@@ -173,10 +176,7 @@ export function Watch({ id }: { id: number }) {
                   <span className="truncate">{author}</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" aria-pressed={liked} aria-label={`${t("like")}: ${likesOf(db, id)}`} onClick={() => act(() => toggleVideoLike(id))} className={pill}>
-                    <Icon name="thumb" size={20} fill={liked ? "currentColor" : "none"} />
-                    <span className="num">{num(likesOf(db, id), locale)}</span>
-                  </button>
+                  <LikeButton key={v.id} v={v} className={pill} />
                   <button type="button" onClick={() => void share()} className={pill}>
                     <Icon name="shareIcon" size={18} /> {tl("share")}
                   </button>
@@ -239,9 +239,13 @@ export function Watch({ id }: { id: number }) {
           text={title}
           action={tc("delete")}
           onClose={() => setAsking(false)}
-          onYes={() => {
-            setAsking(false);
-            if (act(() => deleteVideo(id), t("deleted"))) router.replace("/videos");
+          onYes={async () => {
+            const ok = await act(() => deleteVideo(id), t("deleted"));
+            if (ok) {
+              setDeleted(true); // not "video not found" while the list opens
+              router.replace("/videos");
+            }
+            return ok;
           }}
         />
       )}

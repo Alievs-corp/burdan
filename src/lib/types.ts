@@ -7,6 +7,7 @@ export type ReportStatus = "OPEN" | "RESOLVED" | "DISMISSED";
 export interface User {
   id: number;
   name: string;
+  /** "" unless it is the viewer's own account or the viewer is an admin */
   email: string;
   role: Role;
   city: string | null;
@@ -14,8 +15,6 @@ export interface User {
   bio: string | null;
   joinedAt: string;
   enabled: boolean;
-  /** PBKDF2 hash + salt of accounts registered in this browser */
-  pass?: { hash: string; salt: string };
 }
 
 export interface Category {
@@ -36,6 +35,10 @@ export interface Photo {
   creditUrl: string | null;
 }
 
+/**
+ * Other people's ads are short: the first 160 characters of the description, one photo and no phone. The page of an
+ * ad gets the rest from getListingDetail (server/view.ts), the phone comes from the action "showPhone".
+ */
 export interface Listing {
   id: number;
   title: string;
@@ -54,9 +57,31 @@ export interface Listing {
   phone: string;
   status: ListingStatus;
   vip: boolean;
+  /** views and saves may be a minute old */
   views: number;
+  /** how many accounts keep it in favourites */
+  saves: number;
+  createdAt: string;
+  /**
+   * Its owner removed it. It is sent only to people who have a conversation about it, as title, price and first photo
+   * with sellerId 0, and to admins when it was reported. The status is then HIDDEN.
+   */
+  deleted: boolean;
+}
+
+/** One per author and seller; writing again replaces the earlier one. */
+export interface Review {
+  id: number;
+  sellerId: number;
+  authorId: number;
+  /** whole stars, 1 to 5 */
+  rating: number;
+  body: string;
   createdAt: string;
 }
+
+/** What only the page of the ad needs. */
+export type ListingDetail = Pick<Listing, "description" | "photos">;
 
 export type ListingInput = Pick<
   Listing,
@@ -127,7 +152,7 @@ export interface VideoComment {
   body: string;
   createdAt: string;
 }
-/** SITE: a file in /public · YOUTUBE: src is the video id · FILE: src is a key in this browser's file storage (video-file.ts) */
+/** SITE: a file in /public · YOUTUBE: src is the video id · FILE: src is the address of an uploaded file (/api/files/…) */
 export interface Video {
   id: number;
   kind: "SITE" | "YOUTUBE" | "FILE";
@@ -141,29 +166,33 @@ export interface Video {
   listingId: number | null;
   hidden: boolean;
   views: number;
+  likes: number;
   comments: VideoComment[];
   createdAt: string;
 }
 
+/** What one viewer may see. The server builds it (server/view.ts); other people's private data is never in it. */
 export interface Db {
+  /** changes whenever anything in it changes, except views, likes, saves, favs and videoLikes */
   version: string;
   session: number | null;
   users: User[];
   categories: Category[];
   listings: Listing[];
-  /** user id ("0" = guest) → listing ids */
-  favs: Record<string, number[]>;
-  /** ads opened in this browser */
-  seen?: number[];
+  /** the viewer's own favourites, newest first */
+  favs: number[];
+  /** ads opened in this browser; kept in localStorage only */
+  seen: number[];
+  /** the viewer's own */
   conversations: Conversation[];
+  /** all for an admin, otherwise empty */
   reports: Report[];
-  /** missing until the admin changes something: see feed.ts */
-  news?: News[];
-  promos?: Promo[];
-  /** missing until somebody watches, shares or comments: see videos.ts */
-  videos?: Video[];
-  /** user id ("0" = guest) → video ids */
-  videoLikes?: Record<string, number[]>;
+  reviews: Review[];
+  news: News[];
+  promos: Promo[];
+  videos: Video[];
+  /** ids of the videos the viewer likes */
+  videoLikes: number[];
 }
 
 export const SORTS = ["newest", "price_asc", "price_desc", "popular"] as const;

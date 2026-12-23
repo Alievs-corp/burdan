@@ -17,7 +17,7 @@ export function readParams(sp: URLSearchParams, fixedCategory?: string): SearchP
     delivery: sp.get("delivery") === "1" || undefined,
     vip: sp.get("vip") === "1" || undefined,
     sort: oneOf("sort", SORTS),
-    page: num("page"),
+    page: Math.floor(num("page") ?? 0) || undefined,
   };
 }
 

@@ -9,6 +9,7 @@ import { NewsColumn } from "../feed/news";
 import { PromoBanner } from "../feed/promo";
 import { VideoCarousel } from "../video/carousel";
 import { CategoryQuads, SearchForm, SectionHead, TileRow } from "./parts";
+import { Sheet } from "./sheets";
 
 /** Videos on the left, news on the right, ads by category below. Each part leads to its own tab in the side rail. */
 export function HomeView() {
@@ -20,31 +21,41 @@ export function HomeView() {
   const news = publicNews(db).slice(0, 4);
   const promo = activePromos(db, "HOME")[0];
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-14 pt-2 sm:px-6 lg:px-8 lg:pt-6 2xl:max-w-[1440px]">
+    <div className="mx-auto max-w-[1200px] px-4 pb-14 sm:px-6 lg:px-8 2xl:max-w-[1440px]">
       <h1 className="sr-only">Burdan.az — {t("tagline")}</h1>
-      <SearchForm />
-      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        {videos.length > 0 && (
-          <section aria-labelledby="videos">
-            <SectionHead id="videos" title={tn("videos")} href="/videos" className="mb-2" />
-            <VideoCarousel items={videos} />
+      <Sheet first className="pb-10 pt-2 lg:pt-6">
+        <SearchForm />
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+          {videos.length > 0 && (
+            <section aria-labelledby="videos">
+              <SectionHead id="videos" title={tn("videos")} href="/videos" className="mb-2" />
+              <VideoCarousel items={videos} />
+            </section>
+          )}
+          <section aria-labelledby="news" className={`flex flex-col ${videos.length ? "" : "lg:col-span-2"}`}>
+            <SectionHead id="news" title={t("news")} href="/news" className="mb-2" />
+            <div className="flex-1 rounded-pillow bg-white p-2.5 shadow-[var(--shadow-soft)]">
+              <NewsColumn items={news} />
+            </div>
           </section>
-        )}
-        <section aria-labelledby="news" className={`flex flex-col ${videos.length ? "" : "lg:col-span-2"}`}>
-          <SectionHead id="news" title={t("news")} href="/news" className="mb-2" />
-          <div className="flex-1 rounded-pillow bg-white p-2.5 shadow-[var(--shadow-soft)]">
-            <NewsColumn items={news} />
-          </div>
-        </section>
-      </div>
-      <div className="mt-10 space-y-14">
-        <div>
+        </div>
+      </Sheet>
+      {listings.length > 0 && (
+        <Sheet className="pb-14 pt-6">
           <SectionHead id="shop" title={t("byCategory")} href="/shop" className="mb-1" />
           <CategoryQuads categories={activeCategories(db)} listings={listings} />
-        </div>
-        {promo && <PromoBanner p={promo} />}
-        <TileRow id="fresh" title={t("fresh")} href="/search?sort=newest" items={listings} />
-      </div>
+        </Sheet>
+      )}
+      {promo && (
+        <Sheet className="pb-14 pt-6">
+          <PromoBanner p={promo} />
+        </Sheet>
+      )}
+      {listings.length > 0 && (
+        <Sheet last className="pt-6">
+          <TileRow id="fresh" title={t("fresh")} href="/search?sort=newest" items={listings} />
+        </Sheet>
+      )}
     </div>
   );
 }

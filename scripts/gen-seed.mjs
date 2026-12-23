@@ -17,9 +17,6 @@ const categories = [
   [10, "temir-tikinti", "Təmir və tikinti", "Ремонт и стройка", "Tools & building", "drill"],
 ].map(([id, slug, nameAz, nameRu, nameEn, icon]) => ({ id, slug, nameAz, nameRu, nameEn, icon, sortOrder: id, active: true }));
 
-// Only the salted PBKDF2 hash is kept here; the password itself is not in the repo.
-const admin = { id: 1, name: "Admin", email: "admin@burdan.az", role: "ADMIN", city: null, phone: null, bio: null, joinedAt: "2026-12-23T10:00:00", enabled: true, pass: { hash: "7c9b562f2fcc9343a3406ccea7b4406d0935cc96f031fd7ee2a865c781f7e1ed", salt: "dc7891bcda42502fa227d96ba8de8013" } };
-
 // Invented people. The 000 phone numbers do not belong to anyone.
 const users = [
   [2, "Aysel Quliyeva", "aysel@burdan.example", "USER", "Bakı", "50 000 00 02", null, "2026-02-14"],
@@ -115,40 +112,13 @@ const listings = items.map(([categoryId, sellerId, title, price, condition, city
   };
 });
 const idOf = (title) => listings.find((l) => l.title.startsWith(title)).id;
-const msg = (id, senderId, createdAt, body) => ({ id, senderId, body, createdAt });
 
 const db = {
   version: "",
-  session: null,
-  users: [admin, ...users],
+  users,
   categories,
   listings,
-  favs: { 2: [idOf("Hyundai Elantra, 2021"), idOf("Uşaq arabası")], 4: [idOf("iPhone 13 Pro")], 6: [idOf("iPhone 13 Pro"), idOf("Lenovo")] },
-  conversations: [
-    {
-      id: 1,
-      listingId: idOf("iPhone 13 Pro"),
-      buyerId: 2,
-      sellerId: 3,
-      messages: [
-        msg(1, 2, "2026-12-18T18:05:00", "Salam! iPhone hələ satışdadır?"),
-        msg(2, 3, "2026-12-18T18:12:00", "Salam, bəli. Nəsimidə görüşüb yoxlaya bilərsiniz."),
-        msg(3, 2, "2026-12-18T18:20:00", "Sabah saat 6-da uyğundur?"),
-      ],
-      readBy: { 2: 3, 3: 2 },
-    },
-    {
-      id: 2,
-      listingId: idOf("iPhone 12, 128"),
-      buyerId: 6,
-      sellerId: 2,
-      messages: [msg(1, 6, "2026-12-18T11:30:00", "Salam, 650 manata razısınız?")],
-      readBy: { 6: 1 },
-    },
-  ],
-  reports: [{ id: 1, listingId: idOf("Elektrik skuter"), reporterId: 2, reason: "Təsvirdəki məsafə şəkildəki modelə uyğun gəlmir.", status: "OPEN", createdAt: "2026-12-18T20:15:00" }],
 };
-// a new version makes browsers drop the demo data they saved from an older catalogue
 db.version = createHash("sha1").update(JSON.stringify(db)).digest("hex").slice(0, 10);
 fs.writeFileSync(new URL("../src/lib/seed.json", import.meta.url), JSON.stringify(db));
 console.log(`${listings.length} listings, ${photoId - 1} photos, version ${db.version}`);

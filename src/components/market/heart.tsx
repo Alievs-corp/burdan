@@ -1,16 +1,26 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { toggleFav } from "@/lib/store";
 import { Icon } from "../icons";
-import { useAct, useFavs } from "../providers";
+import { useAct, useFavs, useToast } from "../providers";
 
 /** Favourite toggle: white stroke over photos, coral fill when saved. Works without an account. */
 export function HeartButton({ listingId, variant = "overlay" }: { listingId: number; variant?: "overlay" | "inline" }) {
   const t = useTranslations("Listing");
   const act = useAct();
-  const saved = useFavs().has(listingId);
-  const onClick = () => act(() => void toggleFav(listingId), saved ? t("removed") : t("saved"));
+  const { toast } = useToast();
+  const stored = useFavs().has(listingId);
+  // shows the new state at once; an error turns it back
+  const [wanted, setWanted] = useState<boolean | null>(null);
+  const saved = wanted ?? stored;
+  const onClick = async () => {
+    if (wanted !== null) return;
+    setWanted(!stored);
+    await act(async () => toast((await toggleFav(listingId)) ? t("saved") : t("removed")));
+    setWanted(null);
+  };
 
   if (variant === "inline") {
     return (

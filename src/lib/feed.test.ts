@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seedDb } from "./catalog";
+import { seedDb } from "./seed-db";
 import { activePromos, isPromoLink, newsOf, pick, promosOf, publicNews } from "./feed";
 
 describe("news and advertising", () => {

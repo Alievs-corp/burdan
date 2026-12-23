@@ -5,7 +5,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { logout } from "@/lib/store";
 import { usePopover } from "@/lib/use-popover";
 import { Icon } from "../icons";
-import { useAuth, useUnread } from "../providers";
+import { useAct, useAuth, useUnread } from "../providers";
 import { Avatar } from "../ui";
 import { LangRow } from "./lang";
 
@@ -15,6 +15,7 @@ export function UserMenu({ rail = false, avatarOnlyOnPhones = false }: { rail?: 
   const { user } = useAuth();
   const router = useRouter();
   const unread = useUnread();
+  const act = useAct();
   const { box, id, open, setOpen } = usePopover();
 
   const item = `flex min-h-11 items-center gap-3 px-4 text-[15px] text-hof hover:bg-faint`;
@@ -88,10 +89,10 @@ export function UserMenu({ rail = false, avatarOnlyOnPhones = false }: { rail?: 
                 role="menuitem"
                 type="button"
                 className={`${item} w-full`}
-                onClick={() => {
+                onClick={async () => {
                   setOpen(false);
-                  router.push("/");
-                  logout();
+                  // afterwards: account pages send a signed-out visitor to the login form, this has the last word
+                  if (await act(logout)) router.replace("/");
                 }}
               >
                 <Icon name="logout" size={18} />

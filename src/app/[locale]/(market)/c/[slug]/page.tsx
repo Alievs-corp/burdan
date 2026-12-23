@@ -3,17 +3,13 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { ResultsView } from "@/components/market/results";
-import { seedDb } from "@/lib/catalog";
 import { catName } from "@/lib/format";
 import { alternates, SITE_NAME } from "@/lib/site";
-
-export function generateStaticParams() {
-  return seedDb.categories.map((c) => ({ slug: c.slug }));
-}
+import { getViewerDb } from "@/server/view";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const c = seedDb.categories.find((x) => x.slug === slug);
+  const c = (await getViewerDb()).categories.find((x) => x.slug === slug);
   if (!c) return { robots: { index: false } };
   const name = catName(c, locale);
   const description =
@@ -26,8 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function CategoryPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  // categories added by an admin are not in the seed, so any well-formed slug is allowed
-  if (!/^[a-z0-9-]{2,60}$/.test(slug)) notFound();
+  if (!(await getViewerDb()).categories.some((c) => c.slug === slug && c.active)) notFound();
   return (
     <Suspense>
       <ResultsView fixedCategory={slug} />

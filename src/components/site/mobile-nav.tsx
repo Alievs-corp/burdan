@@ -18,7 +18,7 @@ export function MobileNav() {
     { href: "/news", icon: "news", label: t("news") },
   ];
   return (
-    <nav aria-label={t("menu")} className="sticky bottom-0 z-40 border-t border-hair bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+    <nav data-mobile-nav aria-label={t("menu")} className="sticky bottom-0 z-40 border-t border-hair bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {items.map((it) => {
           const active = it.href === "/" ? pathname === "/" : pathname.startsWith(it.href) || (it.href === "/shop" && /^\/(c|search)(\/|$)/.test(pathname));

@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { Modal } from "../modal";
+import { Spinner } from "../ui";
 
 export function PageHead({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
   return (
@@ -45,47 +46,19 @@ export function Stat({ label, value, hint }: { label: string; value: string; hin
 }
 
 type Variant = "primary" | "ghost" | "quiet" | "danger";
-export function DButton({ variant = "ghost", className = "", ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+/** `busy`: its request is running; the button shows that and cannot be pressed again. */
+export function DButton({ variant = "ghost", className = "", busy = false, disabled, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; busy?: boolean }) {
   const v = {
     primary: "bg-violet text-white hover:bg-[#4524db]",
     ghost: "border border-panel-ink/80 text-panel-ink hover:bg-panel-soft",
     quiet: "text-panel-mute hover:bg-panel-soft hover:text-panel-ink",
     danger: "border border-[#b3304a]/60 text-[#a3203b] hover:bg-[#fdeef1]",
   }[variant];
-  return <button className={`inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[32px] px-5 text-[15px] transition-colors disabled:opacity-40 ${v} ${className}`} {...rest} />;
-}
-
-export function Pill({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "good" | "warn" | "bad" | "info" }) {
-  const c = {
-    neutral: "border-panel-line text-panel-mute",
-    good: "border-[#8cc7a5] text-[#1c6b41]",
-    warn: "border-[#dcb868] text-[#7d5500]",
-    bad: "border-[#e3a3af] text-[#a3203b]",
-    info: "border-[#b3a6f5] text-[#4524db]",
-  }[tone];
-  return <span className={`inline-flex whitespace-nowrap rounded-[40px] border px-2.5 py-0.5 text-[12px] tracking-[0.01em] ${c}`}>{children}</span>;
-}
-
-/** Wide admin tables scroll inside their card, never the page. */
-export function Table({ head, children, minWidth = 720 }: { head: string[]; children: ReactNode; minWidth?: number }) {
-  const t = useTranslations("Dash");
   return (
-    <div className="dash-scroll -mx-6 sm:-mx-8" role="region" aria-label={t("tableScroll")} tabIndex={0}>
-      <table className="w-full border-collapse text-left text-[14px]" style={{ minWidth }}>
-        <thead>
-          <tr className="border-b border-panel-line text-[12px] tracking-[0.01em] text-panel-mute">
-            {head.map((h, i) => (
-              <th key={i} scope="col" className="whitespace-nowrap px-6 pb-3 font-normal first:pl-6 sm:first:pl-8 last:pr-6 sm:last:pr-8">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="[&>tr]:border-b [&>tr]:border-panel-line/60 [&>tr:last-child]:border-0 [&_td]:px-6 [&_td]:py-3.5 [&_td:first-child]:pl-6 sm:[&_td:first-child]:pl-8 [&_td:last-child]:pr-6 sm:[&_td:last-child]:pr-8">
-          {children}
-        </tbody>
-      </table>
-    </div>
+    <button className={`inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[32px] px-5 text-[15px] transition-colors disabled:opacity-40 ${v} ${className}`} disabled={disabled || busy} aria-busy={busy || undefined} {...rest}>
+      {busy && <Spinner className="!size-4" />}
+      {children}
+    </button>
   );
 }
 
@@ -119,16 +92,26 @@ export function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-[12px] border border-dashed border-panel-line px-6 py-10 text-center text-panel-mute">{children}</p>;
 }
 
-export function Confirm({ title, text, action, onClose, onYes }: { title: string; text: ReactNode; action: string; onClose: () => void; onYes: () => void }) {
+/** Stays open until `onYes` has worked; after a failure the visitor can try again. */
+export function Confirm({ title, text, action, onClose, onYes }: { title: string; text: ReactNode; action: string; onClose: () => void; onYes: () => Promise<boolean> }) {
   const tc = useTranslations("Common");
+  const [busy, setBusy] = useState(false);
+  const close = () => {
+    if (!busy) onClose();
+  };
+  const yes = async () => {
+    setBusy(true);
+    if (await onYes()) onClose();
+    else setBusy(false);
+  };
   return (
-    <Modal open onClose={onClose} title={title}>
+    <Modal open onClose={close} title={title}>
       <p className="text-panel-mute">{text}</p>
       <div className="mt-6 flex justify-end gap-2">
-        <DButton variant="quiet" onClick={onClose}>
+        <DButton variant="quiet" onClick={close} disabled={busy}>
           {tc("cancel")}
         </DButton>
-        <DButton variant="danger" onClick={onYes}>
+        <DButton variant="danger" onClick={() => void yes()} busy={busy}>
           {action}
         </DButton>
       </div>

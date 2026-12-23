@@ -10,5 +10,6 @@ playwright-report
 *.tsbuildinfo
 Dockerfile
 .dockerignore
+.data
 public/photos
 public/videos

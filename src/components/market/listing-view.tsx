@@ -7,16 +7,19 @@ import { tr } from "@/lib/content";
 import { attrRows } from "@/lib/attrs";
 import { categoryOf, publicListings, userOf } from "@/lib/catalog";
 import { catName, cityName, fmtDate, money, num } from "@/lib/format";
-import { contactSeller, countView, reportListing, useDb } from "@/lib/store";
+import { contactSeller, countView, reportListing, showPhone, useDb } from "@/lib/store";
+import type { ListingDetail } from "@/lib/types";
 import { Icon } from "../icons";
 import { Modal } from "../modal";
-import { useAct, useAuth, useToast } from "../providers";
-import { Avatar, Loading } from "../ui";
+import { useAuth, useRun, useToast } from "../providers";
+import { Avatar, Loading, Spinner } from "../ui";
 import { Gallery } from "./gallery";
 import { HeartButton } from "./heart";
 import { CardGrid } from "./listing-card";
+import { SellerRating, SellerReviews } from "./reviews";
 
-export function ListingView({ id }: { id: number }) {
+/** `detail`: the full text and all photos, from the server; the shared copy of other people's ads has only a part of them. */
+export function ListingView({ id, detail }: { id: number; detail: ListingDetail | null }) {
   const t = useTranslations("Listing");
   const tm = useTranslations("Messages");
   const tc = useTranslations("Common");
@@ -26,18 +29,21 @@ export function ListingView({ id }: { id: number }) {
   const db = useDb();
   const { user, ready } = useAuth();
   const { toast } = useToast();
-  const act = useAct();
+  const { run, busy } = useRun();
   const [dialog, setDialog] = useState<"message" | "report" | null>(null);
   const [text, setText] = useState("");
-  const [phoneShown, setPhoneShown] = useState(false);
-
-  useEffect(() => countView(id), [id]);
+  const [phone, setPhone] = useState<string | null>(null);
 
   const l = db.listings.find((x) => x.id === id);
   const seller = l && userOf(db, l.sellerId);
   const category = l && categoryOf(db, l);
+  // a seller's own visits are not views
+  const counts = ready && !!l && l.sellerId !== user?.id;
+  useEffect(() => {
+    if (counts) countView(id);
+  }, [counts, id]);
   const staff = !!user && !!l && (user.id === l.sellerId || user.role === "ADMIN");
-  if (!l || !seller || !category || (!staff && (l.status === "HIDDEN" || !seller.enabled))) {
+  if (!l || !seller || !category || (!staff && (l.status === "HIDDEN" || !seller.enabled || l.deleted))) {
     if (!ready) return <Loading />;
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center">
@@ -51,6 +57,8 @@ export function ListingView({ id }: { id: number }) {
   }
 
   const own = user?.id === l.sellerId;
+  // the owner and the admin have the whole ad in the shared copy, and there an edit shows at once
+  const { description, photos } = staff || !detail ? l : detail;
   const canContact = !own && l.status === "ACTIVE";
   const open = publicListings(db);
   const sellerAds = open.filter((x) => x.sellerId === l.sellerId);
@@ -70,15 +78,23 @@ export function ListingView({ id }: { id: number }) {
     setText(kind === "message" ? tm("firstText") : "");
     setDialog(kind);
   };
-  const submit = (e: FormEvent) => {
+  const close = () => {
+    if (!busy()) setDialog(null);
+  };
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
     if (dialog === "report") {
-      if (act(() => reportListing(l.id, text.trim()), t("reportSent"))) setDialog(null);
+      if (await run(() => reportListing(l.id, text.trim()), t("reportSent"))) setDialog(null);
       return;
     }
     let chat = 0;
-    if (act(() => void (chat = contactSeller(l, text.trim())), tm("sent"))) router.push(`/messages/${chat}`);
+    const ok = await run(async () => {
+      chat = await contactSeller(l, text.trim());
+    }, tm("sent"));
+    if (!ok) return;
+    setDialog(null);
+    router.push(`/messages/${chat}`);
   };
   const share = async () => {
     const url = window.location.href;
@@ -95,14 +111,14 @@ export function ListingView({ id }: { id: number }) {
 
   const phoneButton = (compact: boolean) => {
     const cls = `num flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-coral-deep px-2 font-semibold text-white ${compact ? "text-[14px]" : "text-[16px]"}`;
-    return phoneShown ? (
-      <a href={`tel:${l.phone.replace(/\s/g, "")}`} className={cls} translate="no">
+    return phone ? (
+      <a href={`tel:${phone.replace(/\s/g, "")}`} className={cls} translate="no">
         {!compact && <Icon name="phone" size={18} />}
-        {l.phone}
+        {phone}
       </a>
     ) : (
-      <button type="button" onClick={() => setPhoneShown(true)} className={cls}>
-        <Icon name="phone" size={18} /> {compact ? t("call") : t("showPhone")}
+      <button type="button" disabled={busy("phone")} onClick={() => void run(async () => setPhone(await showPhone(l.id)), undefined, "phone")} className={`${cls} disabled:opacity-60`}>
+        {busy("phone") ? <Spinner /> : <Icon name="phone" size={18} />} {compact ? t("call") : t("showPhone")}
       </button>
     );
   };
@@ -141,7 +157,7 @@ export function ListingView({ id }: { id: number }) {
           </p>
         )}
 
-        <Gallery photos={l.photos} title={title} />
+        <Gallery photos={photos} title={title} />
 
         <div className="mt-5 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
           <div className="min-w-0">
@@ -185,15 +201,17 @@ export function ListingView({ id }: { id: number }) {
               <h2 id="about" className="mb-4 text-[20px] font-medium tracking-[-0.02em]">
                 {t("about")}
               </h2>
-              <p className="whitespace-pre-line break-words text-[16px] leading-[1.6]">{tr(l.description, locale)}</p>
+              <p className="whitespace-pre-line break-words text-[16px] leading-[1.6]">{tr(description, locale)}</p>
             </section>
 
+            <SellerReviews seller={seller} listingId={l.id} />
+
             <div className="flex flex-wrap items-start justify-between gap-4 pt-4 text-[13px] text-foggy">
-              {l.photos.some((p) => p.credit) ? (
+              {photos.some((p) => p.credit) ? (
                 <details>
                   <summary className="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-2">{t("credits")}</summary>
                   <ul className="mt-1 space-y-1">
-                    {l.photos.map((p, i) => (
+                    {photos.map((p, i) => (
                       <li key={p.id} translate="no">
                         {i + 1}.{" "}
                         <a href={p.creditUrl ?? undefined} className="underline underline-offset-2 hover:text-hof" rel="noopener nofollow" target="_blank">
@@ -229,6 +247,7 @@ export function ListingView({ id }: { id: number }) {
                       {seller.name}
                     </p>
                     <p className="text-[13px] text-foggy">{t("memberSince", { date: fmtDate(seller.joinedAt, locale, { month: "long", year: true }) })}</p>
+                    <SellerRating sellerId={seller.id} />
                   </div>
                 </div>
                 {seller.bio && <p className="mt-4 text-[14px] leading-[1.5] text-foggy">{tr(seller.bio, locale)}</p>}
@@ -289,13 +308,14 @@ export function ListingView({ id }: { id: number }) {
         </div>
       )}
 
-      <Modal open={!!dialog} onClose={() => setDialog(null)} title={dialog === "report" ? t("report") : tm("startTitle", { name: seller.name })}>
+      <Modal open={!!dialog} onClose={close} title={dialog === "report" ? t("report") : tm("startTitle", { name: seller.name })}>
         <form onSubmit={submit}>
           <label htmlFor="dialog-text" className="mb-2 block text-[14px] font-medium">
             {dialog === "report" ? t("reportReason") : tm("label")}
           </label>
           <textarea id="dialog-text" required minLength={dialog === "report" ? 5 : 1} maxLength={1000} className="market-input" value={text} onChange={(e) => setText(e.target.value)} />
-          <button type="submit" className="mt-4 min-h-12 w-full rounded-lg bg-hof text-[16px] font-medium text-white">
+          <button type="submit" disabled={busy()} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-hof text-[16px] font-medium text-white disabled:opacity-60">
+            {busy() && <Spinner />}
             {tc("send")}
           </button>
         </form>
