@@ -17,6 +17,9 @@ const categories = [
   [10, "temir-tikinti", "Təmir və tikinti", "Ремонт и стройка", "Tools & building", "drill"],
 ].map(([id, slug, nameAz, nameRu, nameEn, icon]) => ({ id, slug, nameAz, nameRu, nameEn, icon, sortOrder: id, active: true }));
 
+// Only the salted PBKDF2 hash is kept here; the password itself is not in the repo.
+const admin = { id: 1, name: "Admin", email: "admin@burdan.az", role: "ADMIN", city: null, phone: null, bio: null, joinedAt: "2026-12-23T10:00:00", enabled: true, pass: { hash: "7c9b562f2fcc9343a3406ccea7b4406d0935cc96f031fd7ee2a865c781f7e1ed", salt: "dc7891bcda42502fa227d96ba8de8013" } };
+
 // Invented people. The 000 phone numbers do not belong to anyone.
 const users = [
   [2, "Aysel Quliyeva", "aysel@burdan.example", "USER", "Bakı", "50 000 00 02", null, "2026-02-14"],
@@ -117,7 +120,7 @@ const msg = (id, senderId, createdAt, body) => ({ id, senderId, body, createdAt 
 const db = {
   version: "",
   session: null,
-  users,
+  users: [admin, ...users],
   categories,
   listings,
   favs: { 2: [idOf("Hyundai Elantra, 2021"), idOf("Uşaq arabası")], 4: [idOf("iPhone 13 Pro")], 6: [idOf("iPhone 13 Pro"), idOf("Lenovo")] },

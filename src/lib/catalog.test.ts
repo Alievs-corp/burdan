@@ -60,9 +60,11 @@ describe("catalogue", () => {
 });
 
 describe("accounts", () => {
-  it("ships no account that can sign in and no admin", () => {
+  it("ships one admin, with a hashed password, and no other account that can sign in", () => {
     expect(seedDb.session).toBeNull();
-    expect(seedDb.users.filter((u) => u.role === "ADMIN" || u.pass)).toEqual([]);
+    const open = seedDb.users.filter((u) => u.role === "ADMIN" || u.pass);
+    expect(open.map((u) => [u.email, u.role])).toEqual([["admin@burdan.az", "ADMIN"]]);
+    expect(open[0].pass?.hash).toMatch(/^[0-9a-f]{64}$/);
   });
   it("keeps the author of every sample ad", () => {
     const ids = new Set(seedDb.users.map((u) => u.id));

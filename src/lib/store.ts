@@ -310,9 +310,10 @@ export function deletePromo(id: number) {
   admin();
   commit({ ...getDb(), promos: promosOf(getDb()).filter((p) => p.id !== id) });
 }
-/** Back to the starting data. */
+/** Back to the starting data; the admin stays signed in. */
 export function resetDemo() {
   admin();
+  const session = getDb().session;
   void clearVideoFiles();
-  commit(seedDb);
+  commit({ ...seedDb, session: seedDb.users.some((u) => u.id === session) ? session : null });
 }
