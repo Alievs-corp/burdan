@@ -1,0 +1,14 @@
+.git
+.github
+.next
+node_modules
+coverage
+out
+test-results
+playwright-report
+.env*
+*.tsbuildinfo
+Dockerfile
+.dockerignore
+public/photos
+public/videos

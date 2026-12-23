@@ -13,3 +13,6 @@ AGENTS.md
 
 .vercel
 .env*
+
+/public/photos/
+/public/videos/
