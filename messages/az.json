@@ -203,11 +203,6 @@
     "submitRegister": "Hesab yarat",
     "noAccount": "Hesabın yoxdur?",
     "haveAccount": "Artıq hesabın var?",
-    "demoTitle": "Demo hesablar",
-    "demoText": "Saytı sınamaq üçün bir kliklə daxil ol.",
-    "demoBuyer": "Alıcı — Aysel",
-    "demoSeller": "Satıcı — Rəşad",
-    "demoAdmin": "Admin panel",
     "welcome": "Xoş gəldin, {name}!"
   },
   "Dash": {

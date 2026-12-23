@@ -14,8 +14,6 @@ export interface User {
   bio: string | null;
   joinedAt: string;
   enabled: boolean;
-  /** one-click demo account */
-  demo?: boolean;
   /** PBKDF2 hash + salt of accounts registered in this browser */
   pass?: { hash: string; salt: string };
 }

@@ -58,3 +58,14 @@ describe("catalogue", () => {
     expect(JSON.stringify([ru, ADS])).not.toMatch(/аренд|залог|прокат/i);
   });
 });
+
+describe("accounts", () => {
+  it("ships no account that can sign in and no admin", () => {
+    expect(seedDb.session).toBeNull();
+    expect(seedDb.users.filter((u) => u.role === "ADMIN" || u.pass)).toEqual([]);
+  });
+  it("keeps the author of every sample ad", () => {
+    const ids = new Set(seedDb.users.map((u) => u.id));
+    expect(seedDb.listings.every((l) => ids.has(l.sellerId))).toBe(true);
+  });
+});

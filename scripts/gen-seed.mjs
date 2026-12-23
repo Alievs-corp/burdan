@@ -19,15 +19,14 @@ const categories = [
 
 // Invented people. The 000 phone numbers do not belong to anyone.
 const users = [
-  [1, "Admin", "admin@burdan.example", "ADMIN", "Bakı", "50 000 00 01", null, "2025-09-01", true],
-  [2, "Aysel Quliyeva", "aysel@burdan.example", "USER", "Bakı", "50 000 00 02", null, "2026-02-14", true],
-  [3, "Rəşad Həsənov", "rashad@burdan.example", "USER", "Bakı", "55 000 00 03", "Elektronika və avtomobil satıram. Hər əşyanı görüşdə yoxlaya bilərsiniz.", "2025-10-05", true],
-  [4, "Nigar Əliyeva", "nigar@burdan.example", "USER", "Bakı", "70 000 00 04", "Geyim və uşaq əşyaları — hamısı təmiz və səliqəli.", "2025-11-20", false],
-  [5, "Elvin Məmmədov", "elvin@burdan.example", "USER", "Gəncə", "51 000 00 05", "Usta alətləri və ev texnikası.", "2025-12-11", false],
-  [6, "Leyla İsmayılova", "leyla@burdan.example", "USER", "Sumqayıt", "77 000 00 06", null, "2026-01-08", false],
-  [7, "Orxan Babayev", "orxan@burdan.example", "USER", "Bakı", "99 000 00 07", "Daşınmaz əmlak üzrə birbaşa sahibindən elanlar.", "2026-03-02", false],
-  [8, "Tural Nəbiyev", "tural@burdan.example", "USER", "Gəncə", "50 000 00 08", "Musiqi alətləri və idman əşyaları.", "2026-04-17", false],
-].map(([id, name, email, role, city, phone, bio, joined, demo]) => ({ id, name, email, role, city, phone: `+994 ${phone}`, bio, joinedAt: `${joined}T10:00:00`, enabled: true, demo }));
+  [2, "Aysel Quliyeva", "aysel@burdan.example", "USER", "Bakı", "50 000 00 02", null, "2026-02-14"],
+  [3, "Rəşad Həsənov", "rashad@burdan.example", "USER", "Bakı", "55 000 00 03", "Elektronika və avtomobil satıram. Hər əşyanı görüşdə yoxlaya bilərsiniz.", "2025-10-05"],
+  [4, "Nigar Əliyeva", "nigar@burdan.example", "USER", "Bakı", "70 000 00 04", "Geyim və uşaq əşyaları — hamısı təmiz və səliqəli.", "2025-11-20"],
+  [5, "Elvin Məmmədov", "elvin@burdan.example", "USER", "Gəncə", "51 000 00 05", "Usta alətləri və ev texnikası.", "2025-12-11"],
+  [6, "Leyla İsmayılova", "leyla@burdan.example", "USER", "Sumqayıt", "77 000 00 06", null, "2026-01-08"],
+  [7, "Orxan Babayev", "orxan@burdan.example", "USER", "Bakı", "99 000 00 07", "Daşınmaz əmlak üzrə birbaşa sahibindən elanlar.", "2026-03-02"],
+  [8, "Tural Nəbiyev", "tural@burdan.example", "USER", "Gəncə", "50 000 00 08", "Musiqi alətləri və idman əşyaları.", "2026-04-17"],
+].map(([id, name, email, role, city, phone, bio, joined]) => ({ id, name, email, role, city, phone: `+994 ${phone}`, bio, joinedAt: `${joined}T10:00:00`, enabled: true }));
 
 const [N, L, G, F] = ["NEW", "LIKE_NEW", "GOOD", "FAIR"];
 // category, seller, title, price, condition, city, district, photos, attrs, flags (v = VIP, n = negotiable, d = delivery), description

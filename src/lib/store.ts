@@ -13,7 +13,6 @@ import { videosOf } from "./videos";
  * browser's localStorage. All writes go through the functions below, so a real API can replace this one file.
  */
 const KEY = "satis.db";
-export const DEMO_PASSWORD = "demo1234";
 
 export type ErrorCode = "BAD_CREDENTIALS" | "EMAIL_TAKEN" | "BLOCKED" | "FORBIDDEN" | "STORAGE_FULL" | "CATEGORY_IN_USE" | "SLUG_TAKEN" | "LINK";
 export class AppError extends Error {
@@ -95,7 +94,7 @@ function open(d: Db, user: User): User {
 }
 export async function login(email: string, password: string): Promise<User> {
   const u = getDb().users.find((x) => x.email === email.trim().toLowerCase());
-  const ok = u && (u.demo ? password === DEMO_PASSWORD : u.pass && u.pass.hash === (await hashPassword(password, u.pass.salt)));
+  const ok = u?.pass && u.pass.hash === (await hashPassword(password, u.pass.salt));
   if (!u || !ok) throw new AppError("BAD_CREDENTIALS");
   return open(getDb(), u);
 }
@@ -311,10 +310,9 @@ export function deletePromo(id: number) {
   admin();
   commit({ ...getDb(), promos: promosOf(getDb()).filter((p) => p.id !== id) });
 }
-/** Back to the starting data, still signed in as the same demo admin. */
+/** Back to the starting data. */
 export function resetDemo() {
   admin();
-  const session = getDb().session;
   void clearVideoFiles();
-  commit({ ...seedDb, session: seedDb.users.some((u) => u.id === session) ? session : null });
+  commit(seedDb);
 }

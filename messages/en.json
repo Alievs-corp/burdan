@@ -203,11 +203,6 @@
     "submitRegister": "Create account",
     "noAccount": "No account yet?",
     "haveAccount": "Already have an account?",
-    "demoTitle": "Demo accounts",
-    "demoText": "Log in with one click to try the site.",
-    "demoBuyer": "Buyer — Aysel",
-    "demoSeller": "Seller — Rashad",
-    "demoAdmin": "Admin panel",
     "welcome": "Welcome, {name}!"
   },
   "Dash": {
