@@ -116,7 +116,7 @@ export function Messages({ activeId }: { activeId?: number }) {
                       <div className={`max-w-[80%] rounded-[18px] px-4 py-2.5 ${mine ? "rounded-br-md bg-hof text-white" : "rounded-bl-md bg-faint text-hof"}`}>
                         <span className="sr-only">{mine ? t("you") : active.other.name}: </span>
                         <p className="whitespace-pre-line break-words text-[15px] leading-snug">{tr(m.body, locale)}</p>
-                        <p className={`num mt-1 text-right text-[11px] ${mine ? "text-white/70" : "text-foggy"}`}>{fmtDate(m.createdAt, locale, { ...shortDay, time: true })}</p>
+                        <p className={`num mt-1 text-right text-[12px] ${mine ? "text-white/70" : "text-foggy"}`}>{fmtDate(m.createdAt, locale, { ...shortDay, time: true })}</p>
                       </div>
                     </div>
                   );

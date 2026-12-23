@@ -24,7 +24,7 @@ export function MobileNav() {
           const active = it.href === "/" ? pathname === "/" : pathname.startsWith(it.href) || (it.href === "/shop" && /^\/(c|search)(\/|$)/.test(pathname));
           return (
             <li key={it.href}>
-              <Link href={it.href} aria-current={active ? "page" : undefined} className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium ${active ? "text-ink" : "text-stone"}`}>
+              <Link href={it.href} aria-current={active ? "page" : undefined} className={`flex h-16 flex-col items-center justify-center gap-1 text-[12px] font-medium ${active ? "text-ink" : "text-stone"}`}>
                 {it.main ? (
                   <span className="flex size-8 items-center justify-center rounded-full bg-violet text-white shadow-[var(--shadow-violet)]">
                     <Icon name="plus" size={18} strokeWidth={2.2} />

@@ -67,7 +67,7 @@ export function LangMenu({ rail, className = "" }: { rail?: boolean; className?:
         title={t("langLabel")}
         onClick={() => setOpen(!open)}
         className={`flex min-h-11 min-w-11 items-center justify-center font-medium text-hof ${
-          rail ? "size-12 flex-col gap-0.5 rounded-[20px] text-[11px] leading-none hover:bg-mist/70" : "gap-1.5 rounded-full px-3 text-[14px] hover:bg-black/5"
+          rail ? "size-12 flex-col gap-0.5 rounded-[20px] text-[12px] leading-none hover:bg-mist/70" : "gap-1.5 rounded-full px-3 text-[14px] hover:bg-black/5"
         }`}
       >
         <Icon name="globe" size={rail ? 20 : 18} />

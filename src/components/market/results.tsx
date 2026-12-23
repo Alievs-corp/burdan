@@ -8,6 +8,7 @@ import { hasCondition } from "@/lib/attrs";
 import { activeCategories, search } from "@/lib/catalog";
 import { catName, CITIES, cityName, toQuery } from "@/lib/format";
 import { activePromos, publicNews } from "@/lib/feed";
+import { readParams, resultsTitle } from "@/lib/search-params";
 import { useDb } from "@/lib/store";
 import { CONDITIONS, SORTS, type Category, type Condition, type SearchParams, type Sort } from "@/lib/types";
 import { Icon } from "../icons";
@@ -16,26 +17,6 @@ import { NewsCard } from "../feed/news";
 import { PromoTile } from "../feed/promo";
 import { CategoryBar } from "./category-bar";
 import { CardGrid } from "./listing-card";
-
-function readParams(sp: URLSearchParams, fixedCategory?: string): SearchParams {
-  const num = (k: string) => {
-    const n = sp.get(k) ? Number(sp.get(k)) : NaN;
-    return Number.isFinite(n) && n >= 0 ? n : undefined;
-  };
-  const oneOf = <T extends string>(k: string, xs: readonly T[]) => xs.find((x) => x === sp.get(k));
-  return {
-    q: sp.get("q") || undefined,
-    category: fixedCategory ?? (sp.get("category") || undefined),
-    city: oneOf("city", CITIES),
-    minPrice: num("minPrice"),
-    maxPrice: num("maxPrice"),
-    condition: oneOf("condition", CONDITIONS),
-    delivery: sp.get("delivery") === "1" || undefined,
-    vip: sp.get("vip") === "1" || undefined,
-    sort: oneOf("sort", SORTS),
-    page: num("page"),
-  };
-}
 
 function Filters({ params, categories, fixedCategory, onApply, idPrefix }: { params: SearchParams; categories: Category[]; fixedCategory?: string; onApply: (p: SearchParams) => void; idPrefix: string }) {
   const t = useTranslations("Search");
@@ -178,7 +159,7 @@ export function ResultsView({ fixedCategory }: { fixedCategory?: string }) {
   const categories = activeCategories(db);
   const current = categories.find((c) => c.slug === params.category);
   const active = [params.q, params.city, params.minPrice, params.maxPrice, params.condition, params.delivery, params.vip].filter((x) => x !== undefined).length;
-  const title = params.q ? t("resultsFor", { q: params.q }) : current ? catName(current, locale) : params.vip ? t("vipTitle") : t("allItems");
+  const title = resultsTitle(params, current && catName(current, locale), locale, t);
   const filters = (idPrefix: string) => <Filters key={spKey} params={params} categories={categories} fixedCategory={fixedCategory} onApply={apply} idPrefix={idPrefix} />;
 
   return (
@@ -190,14 +171,13 @@ export function ResultsView({ fixedCategory }: { fixedCategory?: string }) {
           <h1 className="break-words text-[22px] font-semibold tracking-[-0.02em] sm:text-[28px]">{title}</h1>
           <p className="num mt-1 text-[14px] text-foggy" aria-live="polite">
             {t("count", { count: res.total })}
-            {params.city ? ` · ${cityName(params.city, locale)}` : ""}
           </p>
         </div>
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <button type="button" onClick={() => setDrawer(true)} aria-expanded={drawer} aria-controls={drawerId} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-[#b0b0b0] px-4 text-[14px] font-medium sm:flex-none lg:hidden">
             <Icon name="sliders" size={18} />
             {t("filters")}
-            {active > 0 && <span className="num flex size-5 items-center justify-center rounded-full bg-hof text-[11px] text-white">{active}</span>}
+            {active > 0 && <span className="num flex size-5 items-center justify-center rounded-full bg-hof text-[12px] text-white">{active}</span>}
           </button>
           <select aria-label={t("sort")} value={params.sort ?? "newest"} onChange={(e) => apply({ ...params, sort: e.target.value as Sort, page: 0 })} className="min-h-11 min-w-0 flex-1 rounded-full border border-[#b0b0b0] bg-white px-4 text-[14px] font-medium sm:flex-none">
             {SORTS.map((s) => (

@@ -120,9 +120,9 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
                 <li key={p.id} className="relative aspect-square overflow-hidden rounded-[8px] bg-panel-soft">
                   <Photo src={p.url} alt={`${i + 1}`} fill sizes="160px" className="object-cover" />
                   {i === 0 ? (
-                    <span className="absolute bottom-1 left-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px]">{t("cover")}</span>
+                    <span className="absolute bottom-1 left-1 rounded-full bg-white/90 px-2 py-0.5 text-[12px]">{t("cover")}</span>
                   ) : (
-                    <button type="button" onClick={() => setPhotos([p, ...photos.filter((x) => x.id !== p.id)])} className="absolute inset-x-1 bottom-1 min-h-8 truncate rounded-full bg-white/90 px-1 text-[11px]">
+                    <button type="button" onClick={() => setPhotos([p, ...photos.filter((x) => x.id !== p.id)])} className="absolute inset-x-1 bottom-1 min-h-8 truncate rounded-full bg-white/90 px-1 text-[12px]">
                       {t("makeCover")}
                     </button>
                   )}

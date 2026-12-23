@@ -14,6 +14,10 @@ export const fold = (s: string) => s.toLocaleLowerCase("az").replace(/[əşçğ�
 
 export const activeCategories = (db: Db): Category[] => db.categories.filter((c) => c.active).sort((a, b) => a.sortOrder - b.sortOrder);
 export const categoryOf = (db: Db, l: Listing) => db.categories.find((c) => c.id === l.categoryId);
+export const mayBeLocal = (seeded: { id: number }[], id: number) => {
+  const last = Math.max(0, ...seeded.map((x) => x.id));
+  return id > last && id <= last + 1000;
+};
 export const userOf = (db: Db, id: number) => db.users.find((u) => u.id === id);
 
 /** What visitors can see: active ads of enabled sellers in active categories, newest first. */

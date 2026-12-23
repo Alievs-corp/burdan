@@ -154,7 +154,7 @@ export function ListingView({ id }: { id: number }) {
               </div>
               <p className="num mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-foggy">
                 <span>{place}</span>
-                <span>{fmtDate(l.createdAt, locale, { day: true, month: "long", time: true })}</span>
+                <time dateTime={l.createdAt}>{fmtDate(l.createdAt, locale, { day: true, month: "long", time: true })}</time>
                 <span>{t("views", { count: l.views, n: num(l.views, locale) })}</span>
                 <span>№ {l.id}</span>
               </p>

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { JsonLd } from "@/components/json-ld";
 import { Watch } from "@/components/video/watch";
-import { seedDb } from "@/lib/catalog";
+import { mayBeLocal, seedDb } from "@/lib/catalog";
 import { pick } from "@/lib/feed";
 import { alternates } from "@/lib/site";
-import { publicVideos } from "@/lib/videos";
+import { videoLd } from "@/lib/structured-data";
+import { publicVideos, videosOf } from "@/lib/videos";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 
@@ -27,5 +29,13 @@ export default async function Page({ params }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   if (!/^\d{1,15}$/.test(id)) notFound();
-  return <Watch key={id} id={Number(id)} />;
+  const seeded = videosOf(seedDb);
+  if (!seeded.some((x) => x.id === Number(id)) && !mayBeLocal(seeded, Number(id))) notFound();
+  const v = publicVideos(seedDb).find((x) => x.id === Number(id));
+  return (
+    <>
+      {v && <JsonLd data={videoLd(v, locale)} />}
+      <Watch key={id} id={Number(id)} />
+    </>
+  );
 }

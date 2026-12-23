@@ -51,7 +51,7 @@ export function Rail({ banner = false }: { banner?: boolean }) {
                 className={`group relative flex size-12 items-center justify-center rounded-[20px] transition-colors short:size-10 ${active ? "bg-mist text-ink" : "text-stone hover:bg-mist/70 hover:text-ink"}`}
               >
                 <Icon name={it.icon} size={24} strokeWidth={active ? 2 : 1.6} />
-                {it.icon === "message" && unread > 0 && <span className="num absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-coral-deep text-[10px] text-white">{unread}</span>}
+                {it.icon === "message" && unread > 0 && <span className="num absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-coral-deep px-1 text-[12px] leading-none text-white">{unread}</span>}
                 <Tip>{it.label}</Tip>
               </Link>
             );

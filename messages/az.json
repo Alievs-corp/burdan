@@ -87,6 +87,8 @@
     "resultsFor": "“{q}” üzrə nəticələr",
     "allItems": "Bütün elanlar",
     "vipTitle": "VIP elanlar",
+    "cityTitle": "{city} elanları",
+    "cityDescription": "{city} üzrə satış elanları: nəqliyyat, daşınmaz əmlak, telefon, elektronika, ev əşyaları. Birbaşa satıcı ilə danış.",
     "count": "{count, plural, =0 {Heç nə tapılmadı} other {# elan}}",
     "filters": "Filtrlər",
     "showResults": "Nəticələri göstər",

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { JsonLd } from "@/components/json-ld";
 import { ListingView } from "@/components/market/listing-view";
-import { categoryOf, seedDb, userOf } from "@/lib/catalog";
+import { categoryOf, mayBeLocal, seedDb, userOf } from "@/lib/catalog";
 import { tr } from "@/lib/content";
 import { catName, cityName, money } from "@/lib/format";
 import { alternates, SITE_URL } from "@/lib/site";
@@ -35,6 +36,7 @@ export default async function ListingPage({ params }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   if (!/^\d{1,15}$/.test(id)) notFound();
+  if (!seedDb.listings.some((x) => x.id === Number(id)) && !mayBeLocal(seedDb.listings, Number(id))) notFound();
   const l = find(id);
   const jsonLd = l && {
     "@context": "https://schema.org",
@@ -55,7 +57,7 @@ export default async function ListingPage({ params }: Props) {
   };
   return (
     <>
-      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
+      {jsonLd && <JsonLd data={jsonLd} />}
       <ListingView key={id} id={Number(id)} />
     </>
   );

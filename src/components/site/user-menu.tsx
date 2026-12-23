@@ -51,7 +51,7 @@ export function UserMenu({ rail = false, avatarOnlyOnPhones = false }: { rail?: 
       >
         {!rail && <Icon name="menu" size={18} className={avatarOnlyOnPhones ? "max-lg:hidden" : ""} />}
         {user ? <Avatar name={user.name} size={32} /> : <span className={`flex size-8 items-center justify-center rounded-full bg-[#717171] text-white`}><Icon name="user" size={18} /></span>}
-        {!rail && unread > 0 && <span className="num absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-coral-deep text-[11px] font-medium text-white">{unread}</span>}
+        {!rail && unread > 0 && <span className="num absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-coral-deep text-[12px] font-medium text-white">{unread}</span>}
       </button>
       {open && (
         <div
@@ -71,7 +71,7 @@ export function UserMenu({ rail = false, avatarOnlyOnPhones = false }: { rail?: 
               <Link role="menuitem" href={l.href} className={item} onClick={() => setOpen(false)}>
                 <Icon name={l.icon} size={18} />
                 {l.label}
-                {l.icon === "message" && unread > 0 && <span className="num ml-auto flex size-5 items-center justify-center rounded-full bg-coral-deep text-[11px] text-white">{unread}</span>}
+                {l.icon === "message" && unread > 0 && <span className="num ml-auto flex size-5 items-center justify-center rounded-full bg-coral-deep text-[12px] text-white">{unread}</span>}
               </Link>
             </div>
           ))}

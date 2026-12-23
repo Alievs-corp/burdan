@@ -22,7 +22,7 @@ export function useVideoMeta() {
   const ready = useReady(); // the server does not know what day it is for the visitor
   const when = (iso: string) => {
     const days = ready ? daysAgo(iso) : 99;
-    return days <= 0 ? tc("today") : days === 1 ? tc("yesterday") : days < 30 ? t("daysAgo", { count: days }) : fmtDate(iso, locale);
+    return <time dateTime={iso}>{days <= 0 ? tc("today") : days === 1 ? tc("yesterday") : days < 30 ? t("daysAgo", { count: days }) : fmtDate(iso, locale)}</time>;
   };
   return { when, views: (v: Video) => t("views", { count: v.views, shown: num(v.views, locale) }) };
 }

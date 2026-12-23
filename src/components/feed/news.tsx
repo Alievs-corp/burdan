@@ -33,7 +33,7 @@ export function NewsCard({ n, tile = false }: { n: News; tile?: boolean }) {
         </Link>
       </h3>
       <p className={`mt-1 truncate text-[13px] text-foggy ${tile ? "" : "px-0.5"}`}>
-        {t(`topic_${n.topic}`)} · {fmtDate(n.createdAt, locale, shortDay)}
+        {t(`topic_${n.topic}`)} · <time dateTime={n.createdAt}>{fmtDate(n.createdAt, locale, shortDay)}</time>
       </p>
     </article>
   );
@@ -61,7 +61,7 @@ export function NewsRows({ items }: { items: News[] }) {
         <li key={n.id} className="group relative flex items-center gap-3 rounded-[18px] p-2.5 hover:bg-faint">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[12px] text-foggy">
-              <span className="font-semibold text-violet">{t(`topic_${n.topic}`)}</span> · {fmtDate(n.createdAt, locale, shortDay)}
+              <span className="font-semibold text-violet">{t(`topic_${n.topic}`)}</span> · <time dateTime={n.createdAt}>{fmtDate(n.createdAt, locale, shortDay)}</time>
             </p>
             <h3 className="mt-1 line-clamp-3 break-words text-[16px] font-semibold leading-[1.3] tracking-[-0.015em]">
               <Link href={`/news/${n.id}`} className="after:absolute after:inset-0 after:content-['']">
@@ -92,7 +92,7 @@ export function NewsColumn({ items: [first, ...rest] }: { items: News[] }) {
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-4/5 bg-gradient-to-t from-black/85 via-black/45 to-black/0" />
         <div className="absolute inset-0 flex flex-col justify-end p-4 text-white">
           <p className="text-[12px] font-medium">
-            {t(`topic_${first.topic}`)} · {fmtDate(first.createdAt, locale, shortDay)}
+            {t(`topic_${first.topic}`)} · <time dateTime={first.createdAt}>{fmtDate(first.createdAt, locale, shortDay)}</time>
           </p>
           <h3 className="mt-1 line-clamp-3 break-words text-[20px] font-semibold leading-[1.2] tracking-[-0.03em]">
             <Link href={`/news/${first.id}`} className="after:absolute after:inset-0 after:content-['']">
@@ -117,7 +117,7 @@ function Lead({ n }: { n: News }) {
       </div>
       <p className="mt-4 flex flex-wrap items-center gap-x-2 text-[13px] text-foggy">
         {fresh && <span className="rounded-md bg-violet px-2 py-1 text-[12px] font-semibold leading-none text-white">{t("new")}</span>}
-        <span className="font-semibold text-violet">{t(`topic_${n.topic}`)}</span> {fmtDate(n.createdAt, locale)}
+        <span className="font-semibold text-violet">{t(`topic_${n.topic}`)}</span> <time dateTime={n.createdAt}>{fmtDate(n.createdAt, locale)}</time>
       </p>
       <h2 className="mt-2 break-words text-[26px] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-[36px]">
         <Link href={`/news/${n.id}`} className="after:absolute after:inset-0 after:content-['']">
@@ -211,7 +211,7 @@ export function NewsArticle({ id }: { id: number }) {
         {n ? (
           <article className="mt-2">
             <p className="text-[14px] text-foggy">
-              {t(`topic_${n.topic}`)} · {fmtDate(n.createdAt, locale)}
+              {t(`topic_${n.topic}`)} · <time dateTime={n.createdAt}>{fmtDate(n.createdAt, locale)}</time>
             </p>
             <h1 className="mt-2 break-words text-[28px] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[36px]">{pick(n.title, locale)}</h1>
             {n.photo && (

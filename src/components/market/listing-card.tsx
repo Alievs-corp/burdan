@@ -18,7 +18,11 @@ function When({ iso }: { iso: string }) {
   const ready = useReady();
   const ago = ready ? daysAgo(iso) : -1;
   const day = ago === 0 ? t("today") : ago === 1 ? t("yesterday") : fmtDate(iso, locale, shortDay);
-  return `${day}, ${iso.slice(11, 16)}`;
+  return (
+    <time dateTime={iso}>
+      {day}, {iso.slice(11, 16)}
+    </time>
+  );
 }
 
 /**
@@ -52,7 +56,7 @@ export function ListingCard({ l, priority = false, home = false }: { l: Listing;
           </Link>
         </h3>
         <p className="mt-1 truncate text-[13px] text-foggy">
-          {cityName(l.city, locale)}, {home ? <When iso={l.createdAt} /> : fmtDate(l.createdAt, locale, shortDay)}
+          {cityName(l.city, locale)}, {home ? <When iso={l.createdAt} /> : <time dateTime={l.createdAt}>{fmtDate(l.createdAt, locale, shortDay)}</time>}
         </p>
       </div>
     </article>

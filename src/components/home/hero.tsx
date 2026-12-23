@@ -108,7 +108,7 @@ function VipStrip({ items, label, locale }: { items: Listing[]; label: string; l
           >
             <span className="relative block aspect-square overflow-hidden rounded-pillow-inner bg-[#ece9e7]">
               <Photo src={l.photos[0]?.url} alt="" fill sizes="45vw" className="object-cover" />
-              {l.vip && <span className="absolute left-2 top-2 rounded-full bg-violet px-2 py-0.5 text-[11px] font-semibold text-white">VIP</span>}
+              {l.vip && <span className="absolute left-2 top-2 rounded-full bg-violet px-2 py-0.5 text-[12px] font-semibold text-white">VIP</span>}
             </span>
             <span className="block truncate px-1 pt-2 text-[13px] font-semibold">{tr(l.title, locale)}</span>
             <span className="num block px-1 pb-1 text-[12px] text-stone">{money(l.price, locale)}</span>
