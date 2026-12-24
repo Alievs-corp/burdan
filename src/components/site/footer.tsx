@@ -14,6 +14,7 @@ export function Footer({ tone }: { tone: "discovery" | "market" }) {
   const locale = useLocale();
   const cats = activeCategories(useDb()).slice(0, 10);
   const dark = tone === "discovery";
+  const year = new Date().getFullYear();
   const wrap = dark ? "max-w-[1200px] lg:px-8 2xl:max-w-[1440px]" : "max-w-[1440px] lg:px-10";
   const head = `mb-2 text-[14px] font-semibold ${dark ? "text-white" : "text-hof"}`;
   const link = `inline-flex min-h-11 min-w-11 items-center text-[14px] transition-colors ${dark ? "text-[#d6d1ce] hover:text-white" : "text-foggy hover:text-hof"}`;
@@ -56,8 +57,15 @@ export function Footer({ tone }: { tone: "discovery" | "market" }) {
         </div>
       </div>
       <div className={`border-t ${dark ? "border-white/10" : "border-hair"}`}>
-        <div className={`mx-auto flex flex-col gap-2 px-4 py-6 text-[13px] sm:px-6 md:flex-row md:justify-between md:gap-10 ${wrap}`}>
-          <p className="shrink-0">© 2026 {t("rights")}</p>
+        <div className={`mx-auto flex flex-col gap-2 px-4 py-6 text-[13px] sm:px-6 md:flex-row md:items-center md:justify-between md:gap-10 ${wrap}`}>
+          <a
+            href="https://alievsspace.com/"
+            target="_blank"
+            rel="noopener"
+            className={`inline-flex min-h-11 shrink-0 items-center self-start transition-colors ${dark ? "hover:text-white" : "hover:text-hof"}`}
+          >
+            © {year} {t("rights")}
+          </a>
           <p className="max-w-xl md:text-right">{t("credits")}</p>
         </div>
       </div>
