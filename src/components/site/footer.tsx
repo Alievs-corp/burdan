@@ -57,16 +57,15 @@ export function Footer({ tone }: { tone: "discovery" | "market" }) {
         </div>
       </div>
       <div className={`border-t ${dark ? "border-white/10" : "border-hair"}`}>
-        <div className={`mx-auto flex flex-col gap-2 px-4 py-6 text-[13px] sm:px-6 md:flex-row md:items-center md:justify-between md:gap-10 ${wrap}`}>
+        <div className={`mx-auto px-4 py-6 text-[13px] sm:px-6 ${wrap}`}>
           <a
             href="https://alievsspace.com/"
             target="_blank"
             rel="noopener"
-            className={`inline-flex min-h-11 shrink-0 items-center self-start transition-colors ${dark ? "hover:text-white" : "hover:text-hof"}`}
+            className={`inline-flex min-h-11 items-center transition-colors ${dark ? "hover:text-white" : "hover:text-hof"}`}
           >
             © {year} {t("rights")}
           </a>
-          <p className="max-w-xl md:text-right">{t("credits")}</p>
         </div>
       </div>
     </footer>
