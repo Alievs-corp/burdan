@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { ResultsView } from "@/components/market/results";
-import { search } from "@/lib/catalog";
+import { search, subOf } from "@/lib/catalog";
 import { catName, cityName } from "@/lib/format";
 import { canonicalSearchPath, readParams, resultsTitle } from "@/lib/search-params";
 import { alternates, SITE_NAME } from "@/lib/site";
@@ -17,7 +17,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const t = await getTranslations({ locale, namespace: "Search" });
   const db = await getViewerDb();
   const category = db.categories.find((c) => c.slug === p.category);
-  const title = resultsTitle(p, category && catName(category, locale), locale, t);
+  const title = resultsTitle(p, category && catName(subOf(category, p.sub) ?? category, locale), locale, t);
   const description = p.city ? t("cityDescription", { city: cityName(p.city, locale) }) : (await getTranslations({ locale, namespace: "Meta" }))("description");
   const path = search(db, p).total > 0 ? canonicalSearchPath(p) : "/search";
   return { title, description, alternates: alternates(locale, path), openGraph: { title: `${title} · ${SITE_NAME}`, description } };

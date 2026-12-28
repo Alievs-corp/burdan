@@ -7,9 +7,11 @@ export function readParams(sp: URLSearchParams, fixedCategory?: string): SearchP
     return Number.isFinite(n) && n >= 0 ? n : undefined;
   };
   const oneOf = <T extends string>(k: string, xs: readonly T[]) => xs.find((x) => x === sp.get(k));
+  const category = fixedCategory ?? (sp.get("category") || undefined);
   return {
     q: sp.get("q") || undefined,
-    category: fixedCategory ?? (sp.get("category") || undefined),
+    category,
+    sub: (category && sp.get("sub")) || undefined,
     city: oneOf("city", CITIES),
     minPrice: num("minPrice"),
     maxPrice: num("maxPrice"),

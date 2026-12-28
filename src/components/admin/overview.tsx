@@ -134,7 +134,7 @@ export function AdminOverview() {
       </div>
       <Growth />
       <div className="grid gap-4 xl:grid-cols-2">
-        <Shares title={t("byCategory")} data={most(db.categories.map((c) => ({ label: catName(c, locale), value: listings.filter((l) => l.categoryId === c.id).length })))} />
+        <Shares title={t("byCategory")} data={most(db.categories.map((c) => ({ label: catName(c, locale), value: listings.filter((l) => l.categoryId === c.id).length })).filter((x) => x.value))} />
         <Shares title={t("byCity")} data={most([...new Set(listings.map((l) => l.city))].map((c) => ({ label: cityName(c, locale), value: listings.filter((l) => l.city === c).length })))} />
       </div>
     </>

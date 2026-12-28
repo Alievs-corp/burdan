@@ -1,21 +1,9 @@
 // Builds src/lib/seed.json (the starting catalogue). Run: node scripts/gen-seed.mjs
 import fs from "node:fs";
 import { createHash } from "node:crypto";
+import { categories, SUB_OF } from "./categories.mjs";
 
 const credits = JSON.parse(fs.readFileSync(new URL("./photo-credits.json", import.meta.url), "utf8"));
-
-const categories = [
-  [1, "neqliyyat", "Nəqliyyat", "Транспорт", "Vehicles", "car"],
-  [2, "dasinmaz-emlak", "Daşınmaz əmlak", "Недвижимость", "Property", "building"],
-  [3, "telefonlar", "Telefonlar", "Телефоны", "Phones", "phoneDevice"],
-  [4, "elektronika", "Elektronika", "Электроника", "Electronics", "laptop"],
-  [5, "ev-bag", "Ev və bağ üçün", "Для дома и сада", "Home & garden", "sofa"],
-  [6, "sexsi-esyalar", "Şəxsi əşyalar", "Личные вещи", "Personal items", "shirt"],
-  [7, "usaq-alemi", "Uşaq aləmi", "Детский мир", "Kids", "baby"],
-  [8, "hobbi", "Hobbi və asudə", "Хобби и отдых", "Hobbies & leisure", "music"],
-  [9, "heyvanlar", "Heyvanlar", "Животные", "Pets", "paw"],
-  [10, "temir-tikinti", "Təmir və tikinti", "Ремонт и стройка", "Tools & building", "drill"],
-].map(([id, slug, nameAz, nameRu, nameEn, icon]) => ({ id, slug, nameAz, nameRu, nameEn, icon, sortOrder: id, active: true }));
 
 // Invented people. The 000 phone numbers do not belong to anyone.
 const users = [
@@ -85,6 +73,11 @@ const end = Date.UTC(2026, 11, 19, 9, 40);
 let photoId = 1;
 let at = end;
 const views = (i) => 40 + ((i * 7919) % 611);
+const subOf = (title, categoryId) => {
+  const slug = SUB_OF[Object.keys(SUB_OF).find((start) => title.startsWith(start))] ?? null;
+  if (slug && !categories.find((c) => c.id === categoryId).subs.some((s) => s.slug === slug)) throw new Error(`wrong subcategory for: ${title}`);
+  return slug;
+};
 const listings = items.map(([categoryId, sellerId, title, price, condition, city, district, pics, attrs, flags, description], i) => {
   at -= (2 + ((i * 37) % 11)) * 3600e3 + ((i * 13) % 60) * 60e3;
   return {
@@ -98,6 +91,7 @@ const listings = items.map(([categoryId, sellerId, title, price, condition, city
     city,
     district,
     categoryId,
+    sub: subOf(title, categoryId),
     attrs,
     photos: pics.map((p) => {
       if (!credits[p] || !fs.existsSync(new URL(`../public/photos/${p}.webp`, import.meta.url))) throw new Error(`photo missing: ${p}`);

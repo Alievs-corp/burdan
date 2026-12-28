@@ -1,3 +1,5 @@
+import { FIFTY_CATEGORIES } from "./fifty-categories";
+
 /*
  * Plain SQL, applied once each and in this order (table "migrations"). Never edit an entry that is already online:
  * add a new one at the end. Dates the visitor sees are Baku wall-clock (timestamp), internal ones are timestamptz.
@@ -230,5 +232,20 @@ export const MIGRATIONS: string[] = [
      'https://www.instagram.com/mokka_cake_house', 'ALL', array['HOME', 'SHOP', 'SEARCH', 'NEWS'], 2)
   ) as x (title, text, link, place, places, position)
   where exists (select 1 from meta where key = 'seeded');
+  `,
+  `
+  -- subcategories: [{ slug, nameAz, nameRu, nameEn }]; an ad may name one of its category
+  alter table categories add column subs jsonb not null default '[]';
+  alter table listings add column sub text;
+
+  -- the running site had ten categories: they keep their names and ads and get subcategories, the others are added
+  with fifty as (
+    select c from jsonb_array_elements('${FIFTY_CATEGORIES}'::jsonb) as x (c) where exists (select 1 from meta where key = 'seeded')
+  ), known as (
+    update categories k set subs = f.c->'subs' from fifty f where k.slug = f.c->>'slug'
+  )
+  insert into categories (slug, name_az, name_ru, name_en, icon, sort_order, subs)
+    select c->>'slug', c->>'nameAz', c->>'nameRu', c->>'nameEn', c->>'icon', (c->>'sortOrder')::int, c->'subs'
+    from fifty where not exists (select 1 from categories k where k.slug = c->>'slug') order by (c->>'sortOrder')::int;
   `,
 ];

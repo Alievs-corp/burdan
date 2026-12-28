@@ -189,8 +189,8 @@ describe("listings", () => {
   it("keeps the credit of a photo that stays", async () => {
     const before = (await admin.db()).listings.find((l) => l.id === 1048)!;
     const url = await admin.photo();
-    const { title, description, price, negotiable, delivery, condition, city, district, categoryId, attrs, phone } = before;
-    const r = await admin.ok("saveListing", { id: 1048, listing: { title, description, price, negotiable, delivery, condition, city, district, categoryId, attrs, phone, photos: [photo(url), ...before.photos] } });
+    const { title, description, price, negotiable, delivery, condition, city, district, categoryId, sub, attrs, phone } = before;
+    const r = await admin.ok("saveListing", { id: 1048, listing: { title, description, price, negotiable, delivery, condition, city, district, categoryId, sub, attrs, phone, photos: [photo(url), ...before.photos] } });
     const after = r.db.listings.find((l) => l.id === 1048)!;
     expect(after.photos).toEqual([{ id: expect.any(Number), url, credit: null, creditUrl: null }, ...before.photos]);
     expect(after).toEqual({ ...before, photos: after.photos });
@@ -537,12 +537,13 @@ describe("admin", () => {
   });
 
   it("categories", async () => {
-    const c = { slug: "kitablar", nameAz: "Kitablar", nameRu: "Книги", nameEn: "Books", icon: "tag", sortOrder: 11, active: true };
-    const made = (await admin.ok("saveCategory", c)).db.categories.find((x) => x.slug === "kitablar")!;
-    expect(made).toEqual({ ...c, id: 11 });
+    const c = { slug: "nadir-kitablar", nameAz: "Nadir kitablar", nameRu: "Редкие книги", nameEn: "Rare books", icon: "tag", sortOrder: 51, active: true, subs: [{ slug: "xeriteler", nameAz: "Xəritələr", nameRu: "Карты", nameEn: "Maps" }] };
+    const made = (await admin.ok("saveCategory", c)).db.categories.find((x) => x.slug === "nadir-kitablar")!;
+    expect(made).toEqual({ ...c, id: 51 });
     expect(code(await admin.act("saveCategory", c))).toBe("SLUG_TAKEN");
     expect(code(await admin.act("saveCategory", { ...made, slug: "hobbi" }))).toBe("SLUG_TAKEN");
     expect(code(await admin.act("saveCategory", { ...made, slug: "Böyük" }))).toBe("INVALID");
+    for (const subs of [undefined, [{ ...c.subs[0], slug: "" }], [{ ...c.subs[0], nameRu: "" }], [c.subs[0], c.subs[0]]]) expect(code(await admin.act("saveCategory", { ...made, subs }))).toBe("INVALID");
     const adId = await newAd({ categoryId: made.id, attrs: {} });
     await admin.ok("saveCategory", { ...made, active: false });
     const g = await guest.db();
@@ -563,6 +564,21 @@ describe("admin", () => {
     // only the deleted ad is left in it
     expect((await admin.ok("deleteCategory", { id: made.id })).db.categories.some((x) => x.id === made.id)).toBe(false);
     expect((await chatter.db()).listings.find((l) => l.id === adId)).toMatchObject({ deleted: true, categoryId: 0 });
+  });
+
+  it("a subcategory is optional and must be one of its category", async () => {
+    const sub = async (id: number) => (await guest.db()).listings.find((l) => l.id === id)!.sub;
+    const adId = await newAd({ sub: "smartfonlar" });
+    expect(await sub(adId)).toBe("smartfonlar");
+    expect(code(await seller.act("saveListing", { listing: listing({ sub: "itler" }) }))).toBe("INVALID");
+    const phones = (await admin.db()).categories.find((x) => x.id === 3)!;
+    await admin.ok("saveCategory", { ...phones, subs: phones.subs.slice(1) });
+    expect(await sub(adId)).toBeNull();
+    await admin.ok("saveCategory", phones);
+    await seller.ok("saveListing", { id: adId, listing: listing({ sub: "smartfonlar" }) });
+    await seller.ok("saveListing", { id: adId, listing: listing() });
+    expect(await sub(adId)).toBeNull();
+    await seller.ok("deleteListing", { id: adId });
   });
 
   it("news", async () => {

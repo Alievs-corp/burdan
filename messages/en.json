@@ -87,7 +87,9 @@
     "constellationLabel": "Featured ads",
     "news": "News",
     "shopTitle": "Shop",
-    "byCategory": "Shop by category"
+    "byCategory": "Shop by category",
+    "allCategories": "All categories ({n})",
+    "lessCategories": "Show fewer"
   },
   "Search": {
     "resultsFor": "Results for “{q}”",
@@ -112,7 +114,8 @@
     "sort_price_desc": "Most expensive first",
     "sort_popular": "Most viewed",
     "emptyTitle": "No ads match these filters",
-    "emptyText": "Remove a filter or try another keyword."
+    "emptyText": "Remove a filter or try another keyword.",
+    "subcategory": "Subcategory"
   },
   "Listing": {
     "gallery": "Photo gallery",
@@ -164,7 +167,8 @@
     "safe1": "Do not send money before you have seen the item.",
     "safe2": "Meet the seller in a busy public place.",
     "safe3": "Never share card details or SMS codes.",
-    "pendingNote": "This ad is waiting for approval and is not visible on the site yet."
+    "pendingNote": "This ad is waiting for approval and is not visible on the site yet.",
+    "subcategory": "Subcategory"
   },
   "Reviews": {
     "title": "Reviews of the seller",
@@ -399,7 +403,11 @@
     "place_SHOP": "Shop page",
     "place_LISTING": "Ad page",
     "place_NEWS": "News",
-    "place_VIDEOS": "Videos"
+    "place_VIDEOS": "Videos",
+    "fSub": "Subcategory (optional)",
+    "noSub": "Not selected",
+    "subs": "Subcategories",
+    "addSub": "Add subcategory"
   },
   "Footer": {
     "about": "Free classified ads across Azerbaijan. Buy directly from the owner and sell your own things without a middleman.",

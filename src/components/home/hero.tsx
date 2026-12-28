@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "@/i18n/navigation";
 import { tr } from "@/lib/content";
 import { catName, cityName, money } from "@/lib/format";
@@ -119,10 +119,14 @@ function VipStrip({ items, label, locale }: { items: Listing[]; label: string; l
   );
 }
 
+/** categories shown before "all categories" is pressed */
+const SHORT = 10;
+
 export function Hero({ featured, categories }: { featured: Listing[]; categories: Category[] }) {
   const t = useTranslations("Home");
   const locale = useLocale();
   const vip = featured.filter((l) => l.vip);
+  const [all, setAll] = useState(false);
 
   return (
     <section className="mx-auto max-w-[1200px] px-4 pb-6 pt-2 2xl:max-w-[1440px] sm:px-6 lg:pt-10" aria-labelledby="hero-title">
@@ -147,8 +151,9 @@ export function Hero({ featured, categories }: { featured: Listing[]; categories
 
         <nav aria-label={t("categoriesLabel")} className="-mx-4 mt-6 overflow-x-auto px-4 pb-2 scrollbar-none">
           <ul className="mx-auto flex w-max gap-2 md:w-auto md:max-w-[1000px] md:flex-wrap md:justify-center">
-            {categories.map((c) => (
-              <li key={c.id}>
+            {/* phones slide through all of them in one row; wider screens wrap, so they start with the first ten */}
+            {categories.map((c, i) => (
+              <li key={c.id} className={i >= SHORT && !all ? "md:hidden" : undefined}>
                 <Link
                   href={`/c/${c.slug}`}
                   className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-hair bg-white py-1.5 pl-1.5 pr-4 text-[15px] tracking-[-0.014em] shadow-[var(--shadow-soft)] transition-colors hover:border-[#d6d6d6]"
@@ -160,6 +165,14 @@ export function Hero({ featured, categories }: { featured: Listing[]; categories
                 </Link>
               </li>
             ))}
+            {categories.length > SHORT && (
+              <li className="hidden md:block">
+                <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-hair bg-white px-4 text-[15px] font-medium tracking-[-0.014em] shadow-[var(--shadow-soft)] transition-colors hover:border-[#d6d6d6]">
+                  {all ? t("lessCategories") : t("allCategories", { n: categories.length })}
+                  <Icon name="chevronDown" size={16} className={all ? "rotate-180" : undefined} />
+                </button>
+              </li>
+            )}
           </ul>
         </nav>
       </div>

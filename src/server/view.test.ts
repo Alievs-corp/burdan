@@ -25,7 +25,7 @@ afterAll(() => env.close());
 describe("a new database", () => {
   it("holds the samples, without an admin account from the repository and without conversations", async () => {
     const d = await admin.db();
-    expect([d.listings.length, d.categories.length, d.news.length, d.promos.length, d.videos.length]).toEqual([48, 10, 3, 1, 6]);
+    expect([d.listings.length, d.categories.length, d.news.length, d.promos.length, d.videos.length]).toEqual([48, 50, 3, 1, 6]);
     expect([d.conversations, d.reports, d.reviews]).toEqual([[], [], []]);
     expect(d.users.filter((u) => u.role === "ADMIN").map((u) => u.email)).toEqual(["boss@burdan.test"]);
     expect(await (await db()).query("select email from users where pass is not null and email like '%.example'")).toEqual([]);
@@ -226,7 +226,7 @@ describe("restart", () => {
     env = await fresh({ SEED_SAMPLES: value, ADMIN_PASSWORD: "short" });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const d = await new Browser().db();
-    expect([d.categories.length, d.news.length, d.promos.length]).toEqual([10, 3, 1]);
+    expect([d.categories.length, d.news.length, d.promos.length]).toEqual([50, 3, 1]);
     expect([d.listings, d.users, d.videos, d.reviews, d.conversations]).toEqual([[], [], [], [], []]);
     expect(await (await db()).query("select 1 from users")).toEqual([]);
     // a password that is too short makes no admin, and is not written to the log

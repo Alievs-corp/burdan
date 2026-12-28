@@ -18,6 +18,14 @@ export interface User {
   enabled: boolean;
 }
 
+/** The slug is fixed when it is made: ads and links point to it. */
+export interface Subcategory {
+  slug: string;
+  nameAz: string;
+  nameRu: string;
+  nameEn: string;
+}
+
 export interface Category {
   id: number;
   slug: string;
@@ -27,6 +35,7 @@ export interface Category {
   icon: string;
   sortOrder: number;
   active: boolean;
+  subs: Subcategory[];
 }
 
 export interface Photo {
@@ -52,6 +61,8 @@ export interface Listing {
   city: string;
   district: string | null;
   categoryId: number;
+  /** slug of a subcategory of its category; null when the seller chose none */
+  sub: string | null;
   attrs: Record<string, string>;
   photos: Photo[];
   sellerId: number;
@@ -86,7 +97,7 @@ export type ListingDetail = Pick<Listing, "description" | "photos">;
 
 export type ListingInput = Pick<
   Listing,
-  "title" | "description" | "price" | "negotiable" | "delivery" | "condition" | "city" | "district" | "categoryId" | "attrs" | "photos" | "phone"
+  "title" | "description" | "price" | "negotiable" | "delivery" | "condition" | "city" | "district" | "categoryId" | "sub" | "attrs" | "photos" | "phone"
 >;
 
 export interface Message {
@@ -203,6 +214,8 @@ export type Sort = (typeof SORTS)[number];
 export interface SearchParams {
   q?: string;
   category?: string;
+  /** only together with a category */
+  sub?: string;
   city?: string;
   minPrice?: number;
   maxPrice?: number;

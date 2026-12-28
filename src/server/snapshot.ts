@@ -41,9 +41,9 @@ const load = async () =>
       countedAt: Date.now(),
       versions: {},
       users: await q.query<User>(`select id, name, email, role, city, phone, bio, to_char(joined_at, 'YYYY-MM-DD"T"HH24:MI:SS') as "joinedAt", enabled from users order by id`),
-      categories: await q.query<Category>(`select id, slug, name_az as "nameAz", name_ru as "nameRu", name_en as "nameEn", icon, sort_order as "sortOrder", active from categories order by sort_order, id`),
+      categories: await q.query<Category>(`select id, slug, name_az as "nameAz", name_ru as "nameRu", name_en as "nameEn", icon, sort_order as "sortOrder", active, subs from categories order by sort_order, id`),
       listings: await q.query<Listing>(
-        `select l.id, l.title, l.description, l.price::float8 as price, l.negotiable, l.delivery, l.condition, l.city, l.district, coalesce(l.category_id, 0) as "categoryId", l.attrs,
+        `select l.id, l.title, l.description, l.price::float8 as price, l.negotiable, l.delivery, l.condition, l.city, l.district, coalesce(l.category_id, 0) as "categoryId", l.sub, l.attrs,
            coalesce(p.photos, '[]') as photos, l.seller_id as "sellerId", l.phone, case when l.deleted_at is null then l.status else 'HIDDEN' end as status, l.deleted_at is not null as deleted, l.vip, l.views, coalesce(f.n, 0) as saves, ${at("l.created_at")}
          from listings l
          left join (select listing_id, jsonb_agg(jsonb_build_object('id', id, 'url', url, 'credit', credit, 'creditUrl', credit_url) order by position, id) as photos from listing_photos group by 1) p on p.listing_id = l.id

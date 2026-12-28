@@ -20,7 +20,7 @@ export async function seedOnce(q: Sql) {
   // invented sellers and ads never appear by accident: only for trying the site locally and for tests
   const samples = process.env.SEED_SAMPLES === "true";
   const d = seedDb;
-  await insert(q, "categories", d.categories.map((c) => ({ id: c.id, slug: c.slug, name_az: c.nameAz, name_ru: c.nameRu, name_en: c.nameEn, icon: c.icon, sort_order: c.sortOrder, active: c.active })));
+  await insert(q, "categories", d.categories.map((c) => ({ id: c.id, slug: c.slug, name_az: c.nameAz, name_ru: c.nameRu, name_en: c.nameEn, icon: c.icon, sort_order: c.sortOrder, active: c.active, subs: json(c.subs) })));
   await insert(
     q,
     "news",
@@ -36,7 +36,7 @@ export async function seedOnce(q: Sql) {
     "listings",
     d.listings.map((l) => ({
       id: l.id, title: l.title, description: l.description, price: l.price, negotiable: l.negotiable, delivery: l.delivery, condition: l.condition, city: l.city, district: l.district,
-      category_id: l.categoryId, attrs: json(l.attrs), seller_id: l.sellerId, phone: l.phone, status: l.status, vip: l.vip, views: l.views, created_at: l.createdAt,
+      category_id: l.categoryId, sub: l.sub, attrs: json(l.attrs), seller_id: l.sellerId, phone: l.phone, status: l.status, vip: l.vip, views: l.views, created_at: l.createdAt,
     })),
   );
   await insert(q, "listing_photos", d.listings.flatMap((l) => l.photos.map((p, position) => ({ id: p.id, listing_id: l.id, position, url: p.url, credit: p.credit, credit_url: p.creditUrl }))));

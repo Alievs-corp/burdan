@@ -1,6 +1,6 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/shadcn/button";
@@ -9,6 +9,7 @@ import { Input } from "@/components/shadcn/input";
 import { Label } from "@/components/shadcn/label";
 import { Switch } from "@/components/shadcn/switch";
 import type { CategoryInput } from "@/lib/actions";
+import { withSlugs } from "@/lib/catalog";
 import { catName } from "@/lib/format";
 import { deleteCategory, saveCategory, useDb } from "@/lib/store";
 import type { Category } from "@/lib/types";
@@ -16,7 +17,8 @@ import { Icon } from "../icons";
 import { useRun } from "../providers";
 import { Ask, DataTable, Field, FormDialog, PageHeader, RowMenu, Tone } from "./shared";
 
-const ICONS = ["car", "building", "phoneDevice", "laptop", "sofa", "shirt", "baby", "gamepad", "paw", "drill", "camera", "music", "bike", "tag", "sparkle"];
+const ICONS = ["car", "building", "phoneDevice", "laptop", "sofa", "shirt", "baby", "gamepad", "paw", "drill", "camera", "music", "bike", "tag", "sparkle", "truck", "shield", "star", "heart", "wrench", "boat", "dumbbell", "chair", "pot", "lamp", "rug", "bed", "snowflake", "drop", "door", "bricks", "plug", "tv", "chip", "wifi", "printer", "shoe", "gem", "bottle", "gift", "book", "pencil", "puzzle", "coin", "palette", "scissors", "fish", "leaf", "basket", "store"];
+const NAMES = ["nameAz", "nameRu", "nameEn"] as const;
 
 function CategoryForm({ start, onClose }: { start: CategoryInput; onClose: () => void }) {
   const t = useTranslations("Dash");
@@ -25,12 +27,12 @@ function CategoryForm({ start, onClose }: { start: CategoryInput; onClose: () =>
   const [c, setC] = useState(start);
   const set = (p: Partial<CategoryInput>) => setC((x) => ({ ...x, ...p }));
   const save = async () => {
-    if (await run(() => saveCategory(c), t("saved"))) onClose();
+    if (await run(() => saveCategory({ ...c, subs: withSlugs(c.subs) }), t("saved"))) onClose();
   };
   return (
     <FormDialog title={start.id ? tc("edit") : t("addCategory")} busy={busy()} onSubmit={() => void save()} onClose={onClose}>
       <div className="grid gap-5 sm:grid-cols-2">
-        {(["nameAz", "nameRu", "nameEn"] as const).map((k) => (
+        {NAMES.map((k) => (
           <Field key={k} id={`c-${k}`} label={t(k)}>
             <Input id={`c-${k}`} required maxLength={60} value={c[k]} onChange={(e) => set({ [k]: e.target.value })} />
           </Field>
@@ -42,6 +44,28 @@ function CategoryForm({ start, onClose }: { start: CategoryInput; onClose: () =>
           <Input id="c-order" type="number" required min={0} max={9999} value={c.sortOrder} onChange={(e) => set({ sortOrder: Number(e.target.value) })} />
         </Field>
       </div>
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">{t("subs")}</legend>
+        <ul className="space-y-3">
+          {c.subs.map((s, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-3">
+                {NAMES.map((k) => (
+                  <Input key={k} required maxLength={60} aria-label={`${t("subs")} ${i + 1}: ${t(k)}`} placeholder={t(k)} value={s[k]} onChange={(e) => set({ subs: c.subs.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)) })} />
+                ))}
+              </div>
+              <Button type="button" variant="ghost" size="icon" aria-label={`${tc("delete")}: ${s.nameAz || i + 1}`} onClick={() => set({ subs: c.subs.filter((_, j) => j !== i) })}>
+                <Trash2Icon />
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {c.subs.length < 30 && (
+          <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => set({ subs: [...c.subs, { slug: "", nameAz: "", nameRu: "", nameEn: "" }] })}>
+            <PlusIcon /> {t("addSub")}
+          </Button>
+        )}
+      </fieldset>
       <fieldset>
         <legend className="mb-2 text-sm font-medium">{t("icon")}</legend>
         <div className="flex flex-wrap gap-2">
@@ -76,7 +100,7 @@ export function AdminCategories() {
   return (
     <>
       <PageHeader title={t("categories")}>
-        <Button onClick={() => setEdit({ slug: "", nameAz: "", nameRu: "", nameEn: "", icon: "tag", sortOrder: (rows.at(-1)?.sortOrder ?? 0) + 1, active: true })}>
+        <Button onClick={() => setEdit({ slug: "", nameAz: "", nameRu: "", nameEn: "", icon: "tag", sortOrder: (rows.at(-1)?.sortOrder ?? 0) + 1, active: true, subs: [] })}>
           <PlusIcon /> {t("addCategory")}
         </Button>
       </PageHeader>
@@ -90,7 +114,10 @@ export function AdminCategories() {
                 <span className="flex size-9 items-center justify-center rounded-md bg-muted">
                   <Icon name={c.icon} size={18} />
                 </span>
-                {catName(c, locale)}
+                <span>
+                  {catName(c, locale)}
+                  <span className="block max-w-md whitespace-normal text-xs font-normal text-muted-foreground">{c.subs.map((s) => catName(s, locale)).join(" · ")}</span>
+                </span>
               </span>
             ),
           },

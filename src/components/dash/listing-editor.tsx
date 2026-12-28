@@ -56,10 +56,12 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
     city: listing?.city ?? user.city ?? "Bakı",
     district: listing?.district ?? "",
     categoryId: listing?.categoryId ?? 0,
+    sub: listing?.sub ?? "",
     phone: listing?.phone ?? user.phone ?? "",
   });
   const set = (p: Partial<typeof form>) => setForm((f) => ({ ...f, ...p }));
-  const slug = cats.find((c) => c.id === form.categoryId)?.slug ?? "";
+  const category = cats.find((c) => c.id === form.categoryId);
+  const slug = category?.slug ?? "";
   const defs = ATTRS[slug] ?? [];
 
   const addPhotos = async (files: FileList | null) => {
@@ -90,6 +92,7 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
         id = await saveListing(
           {
             ...form,
+            sub: form.sub || null,
             phone,
             photos,
             title: form.title.trim(),
@@ -153,9 +156,9 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
           <div className="space-y-6">
             <div>
               <label htmlFor="l-cat" className={label}>
-                {t("fCategory")}
+                {t("fCategory")} <span aria-hidden="true">*</span>
               </label>
-              <select id="l-cat" required className="dash-input" value={form.categoryId || ""} onChange={(e) => set({ categoryId: Number(e.target.value) })}>
+              <select id="l-cat" required className="dash-input" value={form.categoryId || ""} onChange={(e) => set({ categoryId: Number(e.target.value), sub: "" })}>
                 <option value="" disabled>
                   {t("choose")}
                 </option>
@@ -166,6 +169,21 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
                 ))}
               </select>
             </div>
+            {!!category?.subs.length && (
+              <div>
+                <label htmlFor="l-sub" className={label}>
+                  {t("fSub")}
+                </label>
+                <select id="l-sub" className="dash-input" value={form.sub} onChange={(e) => set({ sub: e.target.value })}>
+                  <option value="">{t("noSub")}</option>
+                  {category.subs.map((s) => (
+                    <option key={s.slug} value={s.slug}>
+                      {catName(s, locale)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <label htmlFor="l-title" className={label}>
                 {t("fTitle")}

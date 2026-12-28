@@ -3,7 +3,7 @@ import az from "../../messages/az.json";
 import en from "../../messages/en.json";
 import ru from "../../messages/ru.json";
 import { ADS, tr } from "./content";
-import { fold, publicListings, reviewsOf, search } from "./catalog";
+import { fold, publicListings, reviewsOf, search, withSlugs } from "./catalog";
 import { money, normalizePhone } from "./format";
 import { seedDb } from "./seed-db";
 
@@ -14,6 +14,28 @@ describe("catalogue", () => {
     expect(fold("MAŞIN İŞIQ")).toBe("masin isiq");
     expect(search(seedDb, { q: "pisik" }).total).toBeGreaterThan(0);
     expect(search(seedDb, { q: "neqliyyat" }).total).toBe(search(seedDb, { category: "neqliyyat" }).total);
+  });
+  it("has 50 categories with three subcategories each", () => {
+    expect(seedDb.categories).toHaveLength(50);
+    expect(new Set(seedDb.categories.map((c) => c.slug)).size).toBe(50);
+    for (const c of seedDb.categories) {
+      expect(new Set(c.subs.map((s) => s.slug)).size, c.slug).toBe(3);
+      for (const s of [c, ...c.subs]) {
+        expect(s.slug).toMatch(/^[a-z0-9-]{2,60}$/);
+        expect(s.nameAz && s.nameRu && s.nameEn, s.slug).toBeTruthy();
+      }
+    }
+  });
+  it("filters by subcategory and still lists ads without one", () => {
+    const all = search(seedDb, { category: "heyvanlar" }).total;
+    const parts = ["pisikler", "itler", "quslar"].map((sub) => search(seedDb, { category: "heyvanlar", sub }).total);
+    expect(parts).toEqual([1, 2, 1]);
+    expect(all).toBe(4);
+    expect(seedDb.listings.some((l) => l.sub === null)).toBe(true);
+  });
+  it("gives new subcategories free slugs and keeps the old ones", () => {
+    const s = (slug: string, nameAz: string) => ({ slug, nameAz, nameRu: "x", nameEn: "x" });
+    expect(withSlugs([s("itler", "Köhnə ad"), s("", "İtlər"), s("", "İtlər"), s("", "!!")]).map((x) => x.slug)).toEqual(["itler", "itler-2", "itler-3", "sub"]);
   });
   it("filters and sorts by price", () => {
     const r = search(seedDb, { minPrice: 100, maxPrice: 1000, sort: "price_asc" }).rows.map((l) => l.price);

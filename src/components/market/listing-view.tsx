@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { tr } from "@/lib/content";
 import { attrRows } from "@/lib/attrs";
-import { categoryOf, publicListings, userOf } from "@/lib/catalog";
+import { categoryOf, publicListings, subOf, userOf } from "@/lib/catalog";
 import { catName, cityName, fmtDate, money, num } from "@/lib/format";
 import { contactSeller, countView, reportListing, showPhone, useDb } from "@/lib/store";
 import type { ListingDetail } from "@/lib/types";
@@ -64,10 +64,12 @@ export function ListingView({ id, detail }: { id: number; detail: ListingDetail 
   const open = publicListings(db);
   const sellerAds = open.filter((x) => x.sellerId === l.sellerId);
   const similar = open.filter((x) => x.categoryId === l.categoryId && x.id !== l.id).slice(0, 4);
+  const sub = subOf(category, l.sub);
   const title = tr(l.title, locale);
   const place = `${cityName(l.city, locale)}${l.district ? `, ${tr(l.district, locale)}` : ""}`;
   const rows: [string, string][] = [
     [t("category"), catName(category, locale)],
+    ...(sub ? ([[t("subcategory"), catName(sub, locale)]] as [string, string][]) : []),
     ...(l.condition ? ([[t("condition"), t(`condition_${l.condition}`)]] as [string, string][]) : []),
     ...attrRows(category.slug, l.attrs, locale),
     [t("delivery"), l.delivery ? t("yes") : t("no")],
@@ -145,6 +147,16 @@ export function ListingView({ id, detail }: { id: number; detail: ListingDetail 
                 {catName(category, locale)}
               </Link>
             </li>
+            {sub && (
+              <>
+                <li aria-hidden="true">›</li>
+                <li>
+                  <Link href={`/c/${category.slug}?sub=${sub.slug}`} className="hover:text-hof hover:underline">
+                    {catName(sub, locale)}
+                  </Link>
+                </li>
+              </>
+            )}
             <li aria-hidden="true">›</li>
             <li aria-current="page" className="max-w-[40ch] truncate text-hof">
               {title}

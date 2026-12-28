@@ -87,7 +87,9 @@
     "constellationLabel": "Seçilmiş elanlar",
     "news": "Xəbərlər",
     "shopTitle": "Satış",
-    "byCategory": "Kateqoriyalar üzrə satış"
+    "byCategory": "Kateqoriyalar üzrə satış",
+    "allCategories": "Bütün kateqoriyalar ({n})",
+    "lessCategories": "Daha az göstər"
   },
   "Search": {
     "resultsFor": "“{q}” üzrə nəticələr",
@@ -112,7 +114,8 @@
     "sort_price_desc": "Əvvəlcə bahalı",
     "sort_popular": "Ən çox baxılan",
     "emptyTitle": "Bu filtrlərlə elan yoxdur",
-    "emptyText": "Filtrləri azalt və ya başqa açar söz yoxla."
+    "emptyText": "Filtrləri azalt və ya başqa açar söz yoxla.",
+    "subcategory": "Alt kateqoriya"
   },
   "Listing": {
     "gallery": "Foto qalereya",
@@ -164,7 +167,8 @@
     "safe1": "Əşyanı görməmiş qabaqcadan pul göndərmə.",
     "safe2": "Satıcı ilə insanların çox olduğu yerdə görüş.",
     "safe3": "Kart məlumatını və SMS kodunu heç kimə vermə.",
-    "pendingNote": "Bu elan admin təsdiqini gözləyir və hələ saytda görünmür."
+    "pendingNote": "Bu elan admin təsdiqini gözləyir və hələ saytda görünmür.",
+    "subcategory": "Alt kateqoriya"
   },
   "Reviews": {
     "title": "Satıcı haqqında rəylər",
@@ -399,7 +403,11 @@
     "place_SHOP": "Satış səhifəsi",
     "place_LISTING": "Elanın səhifəsi",
     "place_NEWS": "Xəbərlər",
-    "place_VIDEOS": "Videolar"
+    "place_VIDEOS": "Videolar",
+    "fSub": "Alt kateqoriya (məcburi deyil)",
+    "noSub": "Seçilməyib",
+    "subs": "Alt kateqoriyalar",
+    "addSub": "Alt kateqoriya əlavə et"
   },
   "Footer": {
     "about": "Azərbaycan üzrə pulsuz satış elanları. Əşyanı birbaşa sahibindən al, özününkünü vasitəçisiz sat.",

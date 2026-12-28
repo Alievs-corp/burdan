@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { hasCondition } from "@/lib/attrs";
-import { activeCategories, search } from "@/lib/catalog";
+import { activeCategories, search, subOf } from "@/lib/catalog";
 import { catName, CITIES, cityName, toQuery } from "@/lib/format";
 import { activePromos, publicNews } from "@/lib/feed";
 import { readParams, resultsTitle } from "@/lib/search-params";
@@ -48,7 +48,7 @@ function Filters({ params, categories, fixedCategory, onApply, idPrefix }: { par
           <label htmlFor={`${idPrefix}-cat`} className={label}>
             {t("category")}
           </label>
-          <select id={`${idPrefix}-cat`} className="market-input" value={draft.category ?? ""} onChange={(e) => set({ category: e.target.value || undefined })}>
+          <select id={`${idPrefix}-cat`} className="market-input" value={draft.category ?? ""} onChange={(e) => set({ category: e.target.value || undefined, sub: undefined })}>
             <option value="">{tc("all")}</option>
             {categories.map((c) => (
               <option key={c.slug} value={c.slug}>
@@ -164,13 +164,29 @@ export function ResultsView({ fixedCategory }: { fixedCategory?: string }) {
 
   const categories = activeCategories(db);
   const current = categories.find((c) => c.slug === params.category);
+  const currentSub = subOf(current, params.sub);
   const active = [params.q, params.city, params.minPrice, params.maxPrice, params.condition, params.delivery, params.vip].filter((x) => x !== undefined).length;
-  const title = resultsTitle(params, current && catName(current, locale), locale, t);
+  const title = resultsTitle(params, current && catName(currentSub ?? current, locale), locale, t);
   const filters = (idPrefix: string) => <Filters key={spKey} params={params} categories={categories} fixedCategory={fixedCategory} onApply={apply} idPrefix={idPrefix} />;
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-16 sm:px-6 lg:px-10">
       <CategoryBar categories={categories} active={params.category} />
+
+      {!!current?.subs.length && (
+        <ul aria-label={t("subcategory")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pt-5 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0">
+          {[undefined, ...current.subs].map((s) => {
+            const on = currentSub === s;
+            return (
+              <li key={s?.slug ?? ""} className="shrink-0">
+                <button type="button" aria-pressed={on} onClick={() => apply({ ...params, sub: s?.slug, page: 0 })} className={`min-h-11 whitespace-nowrap rounded-full border px-4 text-[14px] font-medium ${on ? "border-hof bg-hof text-white" : "border-[#b0b0b0] bg-white hover:border-hof"}`}>
+                  {s ? catName(s, locale) : tc("all")}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <div className="flex flex-wrap items-end justify-between gap-4 pb-6 pt-8">
         <div className="min-w-0">

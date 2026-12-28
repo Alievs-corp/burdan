@@ -4,7 +4,7 @@ import { ATTRS, hasCondition } from "@/lib/attrs";
 import { AppError, type ErrorCode } from "@/lib/errors";
 import { isPromoLink } from "@/lib/feed";
 import { CITIES, normalizePhone } from "@/lib/format";
-import { CONDITIONS, NEWS_TOPICS, PROMO_PLACES, type Condition, type ListingStatus, type Photo, type ReportStatus } from "@/lib/types";
+import { CONDITIONS, NEWS_TOPICS, PROMO_PLACES, type Condition, type ListingStatus, type Photo, type ReportStatus, type Subcategory } from "@/lib/types";
 import { checkPassword, closeSession, hashPassword, openSession, type Session } from "./auth";
 import { bool, email, id, ids, int, obj, oneOf, optional, optionalId, password, str, text, type Obj } from "./check";
 import { db, write, type Sql } from "./db";
@@ -219,28 +219,30 @@ const saveListing: Handler<"saveListing"> = async (c, input) => {
 
   return write(async (q) => {
     const old = adId ? await ownAd(q, c, adId) : null;
-    const cat = await one<{ slug: string; active: boolean }>(q, "select slug, active from categories where id = $1 for share", [categoryId], "INVALID");
+    const cat = await one<{ slug: string; active: boolean; subs: Subcategory[] }>(q, "select slug, active, subs from categories where id = $1 for share", [categoryId], "INVALID");
     // an ad may stay in a category that was switched off later
     if (!cat.active && old?.categoryId !== categoryId) no("INVALID");
     const condition: Condition | null = hasCondition(cat.slug) ? oneOf(x.condition, CONDITIONS) : null;
     const attrs = attrsOf(cat.slug, x.attrs);
+    const sub = optional(x.sub, 60);
+    if (sub && !cat.subs.some((s) => s.slug === sub)) no("INVALID");
     const before = old ? await q.query<Photo>(`select id, url, credit, credit_url as "creditUrl" from listing_photos where listing_id = $1`, [old.id]) : [];
     await ownFiles(q, c, urls, "image", before.map((p) => p.url));
 
-    const values = [title, description, price, negotiable, delivery, condition, city, district, categoryId, json(attrs), tel];
+    const values = [title, description, price, negotiable, delivery, condition, city, district, categoryId, json(attrs), tel, sub];
     let saved: number;
     if (old) {
       saved = old.id;
       await q.query(
-        `update listings set title = $2, description = $3, price = $4, negotiable = $5, delivery = $6, condition = $7, city = $8, district = $9, category_id = $10, attrs = $11, phone = $12 where id = $1`,
+        `update listings set title = $2, description = $3, price = $4, negotiable = $5, delivery = $6, condition = $7, city = $8, district = $9, category_id = $10, attrs = $11, phone = $12, sub = $13 where id = $1`,
         [saved, ...values],
       );
       await q.query("delete from listing_photos where listing_id = $1", [saved]);
       c.dropped.push(...before.map((p) => p.url).filter((p) => !urls.includes(p)));
     } else {
       const [row] = await q.query<{ id: number }>(
-        `insert into listings (title, description, price, negotiable, delivery, condition, city, district, category_id, attrs, phone, seller_id, created_at, status)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) returning id`,
+        `insert into listings (title, description, price, negotiable, delivery, condition, city, district, category_id, attrs, phone, sub, seller_id, created_at, status)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) returning id`,
         [...values, u.userId, bakuNow(), u.role === "ADMIN" ? "ACTIVE" : "PENDING"],
       );
       saved = row.id;
@@ -547,12 +549,19 @@ const saveCategory: Handler<"saveCategory"> = async (c, input) => {
   if (!/^[a-z0-9-]+$/.test(slug)) no("INVALID");
   const icon = str(x.icon, 1, 30);
   if (!/^[a-zA-Z]+$/.test(icon)) no("INVALID");
-  const values = [slug, str(x.nameAz, 1, 60), str(x.nameRu, 1, 60), str(x.nameEn, 1, 60), icon, int(x.sortOrder, 0, 100_000), bool(x.active)];
+  if (!Array.isArray(x.subs) || x.subs.length > 30) no("INVALID");
+  const subs: Subcategory[] = (x.subs as unknown[]).map(obj).map((s) => ({ slug: str(s.slug, 2, 60), nameAz: str(s.nameAz, 1, 60), nameRu: str(s.nameRu, 1, 60), nameEn: str(s.nameEn, 1, 60) }));
+  const slugs = subs.map((s) => s.slug);
+  if (new Set(slugs).size !== slugs.length || slugs.some((s) => !/^[a-z0-9-]+$/.test(s))) no("INVALID");
+  const values = [slug, str(x.nameAz, 1, 60), str(x.nameRu, 1, 60), str(x.nameEn, 1, 60), icon, int(x.sortOrder, 0, 100_000), bool(x.active), json(subs)];
   await write(async (q) => {
     const [taken] = await q.query("select 1 from categories where slug = $1 and id is distinct from $2::int", [slug, categoryId]);
     if (taken) no("SLUG_TAKEN");
-    if (categoryId) await one(q, "update categories set slug = $2, name_az = $3, name_ru = $4, name_en = $5, icon = $6, sort_order = $7, active = $8 where id = $1 returning id", [categoryId, ...values]);
-    else await q.query("insert into categories (slug, name_az, name_ru, name_en, icon, sort_order, active) values ($1, $2, $3, $4, $5, $6, $7)", values);
+    if (categoryId) {
+      await one(q, "update categories set slug = $2, name_az = $3, name_ru = $4, name_en = $5, icon = $6, sort_order = $7, active = $8, subs = $9 where id = $1 returning id", [categoryId, ...values]);
+      // ads of a subcategory that was removed stay in the category
+      await q.query("update listings set sub = null where category_id = $1 and sub is not null and not (sub = any($2::text[]))", [categoryId, slugs]);
+    } else await q.query("insert into categories (slug, name_az, name_ru, name_en, icon, sort_order, active, subs) values ($1, $2, $3, $4, $5, $6, $7, $8)", values);
   });
   return null;
 };
@@ -563,7 +572,7 @@ const deleteCategory: Handler<"deleteCategory"> = async (c, input) => {
     await one(q, "select id from categories where id = $1 for update", [categoryId]);
     const [used] = await q.query("select 1 from listings where category_id = $1 and deleted_at is null limit 1", [categoryId]);
     if (used) no("CATEGORY_IN_USE");
-    await q.query("update listings set category_id = null where category_id = $1", [categoryId]);
+    await q.query("update listings set category_id = null, sub = null where category_id = $1", [categoryId]);
     await q.query("delete from categories where id = $1", [categoryId]);
   });
   return null;

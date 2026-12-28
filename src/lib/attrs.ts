@@ -38,9 +38,13 @@ export const ATTRS: Record<string, AttrDef[]> = {
   hobbi: [brand],
   heyvanlar: [{ key: "breed", az: "Cins", ru: "Порода", en: "Breed", type: "text" }, { key: "age", az: "Yaş", ru: "Возраст", en: "Age", type: "text" }],
   "temir-tikinti": [brand],
+  ...Object.fromEntries(
+    ["avto-hisseler", "kend-texnikasi", "xususi-texnika", "su-texnikasi", "idman", "istilik-soyutma", "televizorlar", "komputer-hisseleri", "sebeke", "printerler", "kosmetika", "etirler"].map((slug) => [slug, [brand]]),
+  ),
+  ayaqqabilar: [brand, { key: "size", az: "Ölçü", ru: "Размер", en: "Size", type: "text" }],
 };
 
-const NO_CONDITION = new Set(["dasinmaz-emlak", "heyvanlar"]);
+const NO_CONDITION = new Set(["dasinmaz-emlak", "heyvanlar", "mal-qara", "bitkiler", "erzaq"]);
 export const hasCondition = (slug: string | undefined) => !NO_CONDITION.has(slug ?? "");
 
 const UNIT_RU: Record<string, string> = { km: "км", "m²": "м²" };
