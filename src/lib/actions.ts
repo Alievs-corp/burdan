@@ -17,6 +17,8 @@ export interface Guest {
 export interface Actions {
   register: [{ name: string; email: string; password: string; phone: string; city: string; guest: Guest }, number];
   login: [{ email: string; password: string; guest: Guest }, number];
+  /** after "Continue with Google", which cannot carry the guest's lists */
+  keepGuest: [{ guest: Guest }, null];
   logout: [null, null];
   updateProfile: [Pick<User, "name" | "city" | "phone" | "bio">, null];
   /** signs out the other devices */

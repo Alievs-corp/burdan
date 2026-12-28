@@ -16,6 +16,8 @@ export interface User {
   bio: string | null;
   joinedAt: string;
   enabled: boolean;
+  /** signs in with Google and has no password; only told to the viewer and admins */
+  google?: boolean;
 }
 
 /** The slug is fixed when it is made: ads and links point to it. */

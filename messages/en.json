@@ -240,6 +240,8 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "city": "City",
+    "google": "Continue with Google",
+    "or": "or",
     "submitLogin": "Log in",
     "submitRegister": "Create account",
     "noAccount": "No account yet?",

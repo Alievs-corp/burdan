@@ -125,6 +125,11 @@ export function StoreProvider({ initial, children }: { initial: Db; children: Re
     const timer = setInterval(() => {
       if (server?.session != null) visible();
     }, POLL_MS);
+    // hearts collected before "Continue with Google"; the other ways to sign in send them along
+    if (server?.session != null && (local.favs.length || local.videoLikes.length)) {
+      const sent = guest();
+      void call("keepGuest", { guest: sent }).then(() => saveLocal({ favs: [], videoLikes: [] }), () => {});
+    }
     document.addEventListener("visibilitychange", visible);
     window.addEventListener("storage", onStorage);
     return () => {

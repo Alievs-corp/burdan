@@ -99,6 +99,13 @@ const login: Handler<"login"> = async (c, input) => {
   });
 };
 
+const keepGuest: Handler<"keepGuest"> = async (c, input) => {
+  const u = me(c);
+  byUser(c, "guest", 60, HOUR);
+  await write((q) => mergeGuest(q, u.userId, obj(input).guest));
+  return null;
+};
+
 const logout: Handler<"logout"> = async (c) => {
   if (c.session) await closeSession(await db(), c.session.hash);
   c.cookie = null;
@@ -645,7 +652,7 @@ const deletePromo: Handler<"deletePromo"> = async (c, input) => {
 };
 
 export const ACTIONS: { [N in ActionName]: Handler<N> } = {
-  register, login, logout, updateProfile, changePassword, setFav, saveListing, setListingStatus, deleteListing, showPhone, countView, reportListing, saveReview, deleteReview, shareVideo, deleteVideo,
+  register, login, keepGuest, logout, updateProfile, changePassword, setFav, saveListing, setListingStatus, deleteListing, showPhone, countView, reportListing, saveReview, deleteReview, shareVideo, deleteVideo,
   hideVideo, setVideoLike, countVideoView, commentVideo, deleteVideoComment, contactSeller, sendMessage, markRead, setVip, patchUser, resetPassword, saveCategory, deleteCategory, setReport, saveNews, deleteNews,
   savePromo, deletePromo, raisePromo,
 };

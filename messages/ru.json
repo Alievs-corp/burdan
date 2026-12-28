@@ -240,6 +240,8 @@
     "showPassword": "Показать пароль",
     "hidePassword": "Скрыть пароль",
     "city": "Город",
+    "google": "Продолжить с Google",
+    "or": "или",
     "submitLogin": "Войти",
     "submitRegister": "Создать аккаунт",
     "noAccount": "Нет аккаунта?",

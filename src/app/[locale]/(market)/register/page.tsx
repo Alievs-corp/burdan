@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { AuthForm } from "@/components/account/auth-form";
 import { alternates } from "@/lib/site";
+import { googleOn } from "@/server/google";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -15,7 +16,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ local
   setRequestLocale(locale);
   return (
     <Suspense>
-      <AuthForm mode="register" />
+      <AuthForm mode="register" google={googleOn()} />
     </Suspense>
   );
 }

@@ -248,4 +248,8 @@ export const MIGRATIONS: string[] = [
     select c->>'slug', c->>'nameAz', c->>'nameRu', c->>'nameEn', c->>'icon', (c->>'sortOrder')::int, c->'subs'
     from fifty where not exists (select 1 from categories k where k.slug = c->>'slug') order by (c->>'sortOrder')::int;
   `,
+  `
+  -- "Continue with Google": Google's own number of the account. Such an account has no password (pass is null).
+  alter table users add column google_sub text unique;
+  `,
 ];

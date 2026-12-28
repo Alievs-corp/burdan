@@ -25,6 +25,7 @@ Locally no setup is needed: without `DATABASE_URL` the site uses a small built-i
 |---|---|---|
 | `DATABASE_URL` | required | PostgreSQL address |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first start | creates the admin account if that email has none; the password needs 10 characters or more |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | show "Continue with Google"; in the Google Cloud console the redirect address is `https://burdan.az/api/auth/google/callback` |
 | `UPLOAD_DIR` | set in the image: `/data/uploads` | photos and videos added by visitors |
 | `SEED_SAMPLES` | never | `true` adds invented ads and sellers, only for trying the site locally; otherwise the catalogue starts empty |
 | `UPLOAD_QUOTA_MB` | optional | upload space per account, 1024 by default |

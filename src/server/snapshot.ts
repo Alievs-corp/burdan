@@ -40,7 +40,7 @@ const load = async () =>
       readAt: Date.now(),
       countedAt: Date.now(),
       versions: {},
-      users: await q.query<User>(`select id, name, email, role, city, phone, bio, to_char(joined_at, 'YYYY-MM-DD"T"HH24:MI:SS') as "joinedAt", enabled from users order by id`),
+      users: await q.query<User>(`select id, name, email, role, city, phone, bio, to_char(joined_at, 'YYYY-MM-DD"T"HH24:MI:SS') as "joinedAt", enabled, google_sub is not null as google from users order by id`),
       categories: await q.query<Category>(`select id, slug, name_az as "nameAz", name_ru as "nameRu", name_en as "nameEn", icon, sort_order as "sortOrder", active, subs from categories order by sort_order, id`),
       listings: await q.query<Listing>(
         `select l.id, l.title, l.description, l.price::float8 as price, l.negotiable, l.delivery, l.condition, l.city, l.district, coalesce(l.category_id, 0) as "categoryId", l.sub, l.attrs,
@@ -133,7 +133,7 @@ const steady = (x: unknown) => JSON.stringify(x, (k, v) => (k === "views" || k =
 const TEXT = 160;
 const brief = (l: Listing): Listing => ({ ...l, phone: "", description: l.description.length > TEXT ? l.description.slice(0, TEXT).toWellFormed() : l.description, photos: l.photos.slice(0, 1) });
 /** What strangers may know about an account. */
-const stranger = (u: User): User => ({ ...u, email: "", phone: null });
+const stranger = (u: User): User => ({ ...u, email: "", phone: null, google: undefined });
 
 // ---- guests --------------------------------------------------------------------------------
 interface Public {

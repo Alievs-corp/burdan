@@ -142,7 +142,7 @@ function ProfileForm({ user }: { user: User }) {
             {tc("save")}
           </button>
         </form>
-        <PasswordForm email={user.email} />
+        {!user.google && <PasswordForm email={user.email} />}
       </div>
     </div>
   );

@@ -240,6 +240,8 @@
     "showPassword": "Şifrəni göstər",
     "hidePassword": "Şifrəni gizlət",
     "city": "Şəhər",
+    "google": "Google ilə davam et",
+    "or": "və ya",
     "submitLogin": "Daxil ol",
     "submitRegister": "Hesab yarat",
     "noAccount": "Hesabın yoxdur?",
