@@ -36,7 +36,7 @@ export function HomeView() {
           <section aria-labelledby="news" className={`flex flex-col ${videos.length ? "" : "lg:col-span-2"}`}>
             <SectionHead id="news" title={t("news")} href="/news" className="mb-2" />
             <div className="flex-1 rounded-pillow bg-white p-2.5 shadow-[var(--shadow-soft)]">
-              <NewsColumn items={news} />
+              <NewsColumn items={news} wide={!videos.length} />
             </div>
           </section>
         </div>

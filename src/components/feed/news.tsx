@@ -100,16 +100,16 @@ export function NewsRows({ items }: { items: News[] }) {
   );
 }
 
-/** Home page column: the newest story fills the free height, the next ones are rows. */
-export function NewsColumn({ items: [first, ...rest] }: { items: News[] }) {
+/** Home page: the newest story with the next ones as rows below it; `wide` (no videos beside it): the rows stand on the right, so the photo is not cut to a strip. */
+export function NewsColumn({ items: [first, ...rest], wide = false }: { items: News[]; wide?: boolean }) {
   const t = useTranslations("Feed");
   const locale = useLocale();
   if (!first) return <p className="px-4 py-12 text-center text-stone">{t("noNews")}</p>;
   return (
-    <div className="flex h-full flex-col gap-1.5">
-      <article className="group relative min-h-[190px] flex-1 overflow-hidden rounded-pillow-inner bg-slate-ink">
-        {first.photo && <Photo src={first.photo.url} alt="" fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-4/5 bg-gradient-to-t from-black/85 via-black/45 to-black/0" />
+    <div className={wide && rest.length ? "grid gap-1.5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-4" : "flex h-full flex-col gap-1.5"}>
+      <article className={`group relative aspect-[16/10] overflow-hidden rounded-pillow-inner bg-slate-ink ${wide ? "self-start" : "lg:aspect-auto lg:min-h-[190px] lg:flex-1"}`}>
+        {first.photo && <Photo src={first.photo.url} alt="" fill sizes={wide ? "(min-width: 1024px) 860px, 100vw" : "(min-width: 1024px) 460px, 100vw"} className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 via-black/45 to-black/0" />
         <div className="absolute inset-0 flex flex-col justify-end p-4 text-white">
           <p className="text-[12px] font-medium">
             {t(`topic_${first.topic}`)} · <time dateTime={first.createdAt}>{fmtDate(first.createdAt, locale, shortDay)}</time><Views n={first} />
