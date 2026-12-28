@@ -206,4 +206,29 @@ export const MIGRATIONS: string[] = [
   alter table listings alter column category_id drop not null;
   alter table listings add check (category_id is not null or deleted_at is not null);
   `,
+  `
+  -- a new ad waits for an admin; the ads that are online stay online
+  alter table listings drop constraint listings_status_check;
+  alter table listings add constraint listings_status_check check (status in ('PENDING', 'ACTIVE', 'SOLD', 'HIDDEN'));
+
+  -- an advertisement can be in several places, in an order; "place" is only read by the version before this one
+  alter table promos add column places text[] not null default '{}'
+    check (places <@ array['HOME_TOP', 'HOME', 'SHOP', 'SEARCH', 'LISTING', 'NEWS', 'VIDEOS']);
+  alter table promos add column position integer not null default 0;
+  alter table promos alter column place drop not null;
+  update promos set position = id + 2, places = case place when 'ALL' then array['HOME', 'SHOP', 'SEARCH'] when 'HOME' then array['HOME', 'SHOP'] else array['SEARCH'] end;
+  update promos set text = '{"az": "Foto çək, qiyməti yaz — elan təsdiqlənən kimi saytda görünür.", "ru": "Сделайте фото, укажите цену — объявление появится на сайте после проверки.", "en": "Take a photo, set the price and your ad goes online once it is approved."}'
+    where text->>'az' = 'Foto çək, qiyməti yaz — elan dərhal saytda görünür.';
+  -- the first two advertisers, only on the site that is already running
+  insert into promos (title, text, link, place, places, position, active)
+  select x.title::jsonb, x.text::jsonb, x.link, x.place, x.places, x.position, true from (values
+    ('{"az": "FAREO lift sistemləri", "ru": "Лифтовые системы FAREO", "en": "FAREO lift systems"}',
+     '{"az": "Ev və villalar, yaşayış binaları və kommersiya obyektləri üçün liftlər.", "ru": "Лифты для домов и вилл, жилых зданий и коммерческих объектов.", "en": "Lifts for houses and villas, residential buildings and commercial properties."}',
+     'https://asemlak.az/liftler.php', 'ALL', array['HOME_TOP', 'SHOP', 'SEARCH', 'LISTING'], 1),
+    ('{"az": "Mokka Cake House", "ru": "Mokka Cake House", "en": "Mokka Cake House"}',
+     '{"az": "Şirniyyat, tort, desert və kofe. Qara Qarayev metrosu, Tofiq Abbasov küç. 38.", "ru": "Сладости, торты, десерты и кофе. Метро «Гара Гараев», ул. Тофига Аббасова, 38.", "en": "Pastries, cakes, desserts and coffee. Gara Garayev metro, 38 Tofig Abbasov St."}',
+     'https://www.instagram.com/mokka_cake_house', 'ALL', array['HOME', 'SHOP', 'SEARCH', 'NEWS'], 2)
+  ) as x (title, text, link, place, places, position)
+  where exists (select 1 from meta where key = 'seeded');
+  `,
 ];

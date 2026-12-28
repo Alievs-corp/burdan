@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seedDb } from "./seed-db";
+import type { Db } from "./types";
 import { activePromos, isPromoLink, newsOf, pick, promosOf, publicNews } from "./feed";
 
 describe("news and advertising", () => {
@@ -20,9 +21,11 @@ describe("news and advertising", () => {
   });
   it("shows an ad only in its place and only while active", () => {
     const [p] = promosOf(seedDb);
-    const db = { ...seedDb, promos: [{ ...p, id: 1, place: "HOME" as const }, { ...p, id: 2, place: "SEARCH" as const }, { ...p, id: 3, active: false }] };
+    const db: Db = { ...seedDb, promos: [{ ...p, id: 1, places: ["HOME", "NEWS"] }, { ...p, id: 2, places: ["SEARCH", "NEWS"] }, { ...p, id: 3, active: false, places: ["HOME"] }] };
     expect(activePromos(db, "HOME").map((x) => x.id)).toEqual([1]);
     expect(activePromos(db, "SEARCH").map((x) => x.id)).toEqual([2]);
+    expect(activePromos(db, "NEWS").map((x) => x.id)).toEqual([1, 2]);
+    expect(activePromos(db, "LISTING")).toEqual([]);
   });
   it("accepts only site pages and https links", () => {
     for (const ok of ["/", "/search?vip=1", "https://example.com/a"]) expect(isPromoLink(ok), ok).toBe(true);

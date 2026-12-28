@@ -9,6 +9,7 @@ import { useDb, useReady } from "@/lib/store";
 import { NEWS_TOPICS, type News, type NewsTopic } from "@/lib/types";
 import { Icon } from "../icons";
 import { Photo } from "../ui";
+import { PromoSlot } from "./promo";
 
 const FRESH_DAYS = 3;
 
@@ -166,6 +167,7 @@ export function NewsList() {
                 </section>
               )}
             </div>
+            <PromoSlot place="NEWS" className="mt-12" />
             {(shown ? [shown] : topics).map((x) => {
               const items = more.filter((n) => n.topic === x);
               return (
@@ -235,6 +237,7 @@ export function NewsArticle({ id }: { id: number }) {
           <p className="mt-4 rounded-card bg-faint px-6 py-16 text-center text-foggy">{t("notFound")}</p>
         )}
       </div>
+      {n && <PromoSlot place="NEWS" className="mx-auto mt-12 max-w-[760px]" />}
       {others.length > 0 && (
         <section aria-labelledby="more-news" className="mx-auto mt-14 max-w-[1120px] border-t border-hair pt-10">
           <h2 id="more-news" className="mb-6 text-[20px] font-semibold tracking-[-0.02em]">

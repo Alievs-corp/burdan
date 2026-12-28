@@ -58,7 +58,7 @@ const load = async () =>
            case when photo_url is not null then jsonb_build_object('id', id, 'url', photo_url, 'credit', photo_credit, 'creditUrl', photo_credit_url) end as photo
          from news order by id`,
       ),
-      promos: await q.query<Promo>("select id, title, text, link, photo, place, active from promos order by id"),
+      promos: await q.query<Promo>("select id, title, text, link, photo, places, active from promos order by position, id"),
       videos: await q.query<Video>(
         `select v.id, v.kind, v.src, v.poster, v.title, v.text, v.credit, v.user_id as "userId", v.listing_id as "listingId", v.hidden, v.views, coalesce(k.n, 0) as likes, ${at("v.created_at")},
            coalesce(c.comments, '[]') as comments
@@ -155,7 +155,7 @@ function publicOf(raw: Raw): Public {
   const on = new Set(raw.users.filter((u) => u.enabled).map((u) => u.id));
   const categories = raw.categories.filter((c) => c.active);
   const cats = new Set(categories.map((c) => c.id));
-  const listings = raw.listings.filter((l) => l.status !== "HIDDEN" && on.has(l.sellerId) && cats.has(l.categoryId)).map(brief);
+  const listings = raw.listings.filter((l) => l.status !== "HIDDEN" && l.status !== "PENDING" && on.has(l.sellerId) && cats.has(l.categoryId)).map(brief);
   const videos = raw.videos.filter((v) => !v.hidden && on.has(v.userId)).map((v) => ({ ...v, comments: v.comments.filter((c) => on.has(c.userId)) }));
   const reviews = shownReviews(raw, on);
   // only people who are to be seen somewhere on the site, not a list of all accounts

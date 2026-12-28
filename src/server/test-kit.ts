@@ -78,6 +78,13 @@ export async function boss() {
   return b;
 }
 
+/** An ad that an admin has approved; returns its id. */
+export async function online(seller: Browser, admin: Browser, more = {}) {
+  const id = (await seller.ok("saveListing", { listing: listing(more) })).result;
+  await admin.ok("setListingStatus", { id, status: "ACTIVE" });
+  return id;
+}
+
 export const listing = (more: Partial<Record<keyof ListingInput, unknown>> = {}) => ({
   title: "Test telefon", description: "Yaxşı vəziyyətdədir, qutusu var.", price: 100.5, negotiable: true, delivery: false, condition: "GOOD", city: "Bakı", district: "Nəsimi",
   categoryId: 3, attrs: { brand: "Apple" }, photos: [], phone: "0501234567", ...more,

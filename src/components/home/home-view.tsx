@@ -6,7 +6,7 @@ import { activePromos, publicNews } from "@/lib/feed";
 import { useDb } from "@/lib/store";
 import { publicVideos } from "@/lib/videos";
 import { NewsColumn } from "../feed/news";
-import { PromoBanner } from "../feed/promo";
+import { PromoSlot } from "../feed/promo";
 import { VideoCarousel } from "../video/carousel";
 import { CategoryQuads, SearchForm, SectionHead, TileRow } from "./parts";
 import { Sheet } from "./sheets";
@@ -19,12 +19,12 @@ export function HomeView() {
   const listings = publicListings(db);
   const videos = publicVideos(db).slice(0, 6);
   const news = publicNews(db).slice(0, 4);
-  const promo = activePromos(db, "HOME")[0];
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-14 sm:px-6 lg:px-8 2xl:max-w-[1440px]">
       <h1 className="sr-only">Burdan.az — {t("tagline")}</h1>
       <Sheet first className="pb-10 pt-2 lg:pt-6">
         <SearchForm />
+        <PromoSlot place="HOME_TOP" className="mt-5" />
         <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
           {videos.length > 0 && (
             <section aria-labelledby="videos">
@@ -46,9 +46,9 @@ export function HomeView() {
           <CategoryQuads categories={activeCategories(db)} listings={listings} />
         </Sheet>
       )}
-      {promo && (
+      {activePromos(db, "HOME").length > 0 && (
         <Sheet className="pb-14 pt-6">
-          <PromoBanner p={promo} />
+          <PromoSlot place="HOME" />
         </Sheet>
       )}
       {listings.length > 0 && (

@@ -29,7 +29,7 @@
     "BLOCKED": "This account has been blocked by an admin.",
     "FORBIDDEN": "You are not allowed to do this.",
     "STORAGE_FULL": "The file is too large or your account has run out of space. Choose a smaller file or delete old ads and videos.",
-    "LIMIT": "You have reached the limit: at most 50 active ads, and 20 comments on one video. Delete an old one first.",
+    "LIMIT": "You can write at most 20 comments on one video. Delete an old one first.",
     "CATEGORY_IN_USE": "This category has ads, so it cannot be deleted. You can hide it instead.",
     "SLUG_TAKEN": "This slug is already in use.",
     "PHONE": "Enter a valid phone number, for example 050 000 00 00.",
@@ -43,7 +43,8 @@
     "NOT_FOUND": "This no longer exists. Refresh the page.",
     "INVALID": "Something in the form is not right. Check the fields and try again.",
     "RATE_LIMIT": "Too many attempts. Wait a little and try again.",
-    "NETWORK": "There is no internet connection. Check it and try again."
+    "NETWORK": "There is no internet connection. Check it and try again.",
+    "PLACE": "Choose at least one place."
   },
   "Nav": {
     "home": "Home",
@@ -78,7 +79,7 @@
     "count": "{count, plural, one {# ad} other {# ads}}",
     "howTitle": "How it works",
     "how1t": "Post your ad",
-    "how1": "Take photos, add a price and your phone number. The ad goes live at once.",
+    "how1": "Take photos, add a price and your phone number. The ad goes live once it is approved.",
     "how2t": "Talk to buyers",
     "how2": "Buyers call you or send a message on the site. There is no middleman.",
     "how3t": "Meet and sell",
@@ -162,7 +163,8 @@
     "safeTitle": "Buy safely",
     "safe1": "Do not send money before you have seen the item.",
     "safe2": "Meet the seller in a busy public place.",
-    "safe3": "Never share card details or SMS codes."
+    "safe3": "Never share card details or SMS codes.",
+    "pendingNote": "This ad is waiting for approval and is not visible on the site yet."
   },
   "Reviews": {
     "title": "Reviews of the seller",
@@ -341,7 +343,7 @@
     "addNews": "Add news",
     "deleteNews": "Delete this news item?",
     "promos": "Advertising",
-    "promosSub": "Shown on the home page and in search results with an “Advertising” label.",
+    "promosSub": "Choose the pages where each advertisement appears, and their order. All carry an “Advertising” label.",
     "addPromo": "Add advertising",
     "deletePromo": "Delete this advertisement?",
     "noPromos": "No advertising yet.",
@@ -351,9 +353,8 @@
     "link": "Link",
     "linkHint": "E.g. https://example.com or a page of this site: /search",
     "place": "Placement",
-    "place_ALL": "Everywhere",
-    "place_HOME": "Home page",
-    "place_SEARCH": "Search results",
+    "place_HOME": "Home page: between the ads",
+    "place_SEARCH": "Search and categories",
     "showOnSite": "Show on the site",
     "videosNav": "Videos",
     "videosSub": "Videos shared by users. Hide or delete what does not belong here.",
@@ -386,7 +387,19 @@
     "newPasswordText": "The password for {name} is shown only now. Copy it and pass it on; they should change it on the profile page after signing in.",
     "copy": "Copy",
     "copied": "Copied",
-    "deletedBySeller": "Ad deleted"
+    "deletedBySeller": "Ad deleted",
+    "createdPending": "Your ad was sent. It will be on the site once an admin approves it.",
+    "listingsSub": "New ads are at the top. They are not on the site until you approve them.",
+    "approve": "Approve",
+    "approved": "Ad approved",
+    "status_PENDING": "Waiting for approval",
+    "placeHint": "Where should it appear? You can choose several places.",
+    "moveUp": "Move up",
+    "place_HOME_TOP": "Home page: top",
+    "place_SHOP": "Shop page",
+    "place_LISTING": "Ad page",
+    "place_NEWS": "News",
+    "place_VIDEOS": "Videos"
   },
   "Footer": {
     "about": "Free classified ads across Azerbaijan. Buy directly from the owner and sell your own things without a middleman.",

@@ -29,7 +29,7 @@
     "BLOCKED": "Bu hesab admin tərəfindən bloklanıb.",
     "FORBIDDEN": "Bu əməliyyat üçün icazən yoxdur.",
     "STORAGE_FULL": "Fayl çox böyükdür və ya hesabındakı yer dolub. Daha kiçik fayl seç və ya köhnə elan və videolarını sil.",
-    "LIMIT": "Limitə çatmısan: eyni anda ən çoxu 50 aktiv elan, bir videoya isə 20 şərh. Əvvəl köhnəsini sil.",
+    "LIMIT": "Bir videoya ən çoxu 20 şərh yazmaq olar. Əvvəl köhnəsini sil.",
     "CATEGORY_IN_USE": "Bu kateqoriyada elan var, ona görə silmək olmur. Onu gizlədə bilərsən.",
     "SLUG_TAKEN": "Bu slug artıq istifadə olunur.",
     "PHONE": "Telefon nömrəsini düzgün yaz, məsələn 050 000 00 00.",
@@ -43,7 +43,8 @@
     "NOT_FOUND": "Bu artıq mövcud deyil. Səhifəni yenilə.",
     "INVALID": "Məlumatlarda səhv var. Sahələri yoxla və yenidən cəhd et.",
     "RATE_LIMIT": "Çox tez-tez cəhd edirsən. Bir az gözlə və yenidən yoxla.",
-    "NETWORK": "İnternet bağlantısı yoxdur. Bağlantını yoxla və yenidən cəhd et."
+    "NETWORK": "İnternet bağlantısı yoxdur. Bağlantını yoxla və yenidən cəhd et.",
+    "PLACE": "Ən azı bir yer seç."
   },
   "Nav": {
     "home": "Ana səhifə",
@@ -78,7 +79,7 @@
     "count": "{count} elan",
     "howTitle": "Necə işləyir",
     "how1t": "Elanını yerləşdir",
-    "how1": "Foto çək, qiyməti və telefon nömrəni yaz. Elan dərhal saytda görünür.",
+    "how1": "Foto çək, qiyməti və telefon nömrəni yaz. Elan təsdiqlənən kimi saytda görünür.",
     "how2t": "Alıcı ilə danış",
     "how2": "Alıcılar zəng edir və ya sayt üzərindən mesaj yazır. Aranızda vasitəçi yoxdur.",
     "how3t": "Görüş və sat",
@@ -162,7 +163,8 @@
     "safeTitle": "Təhlükəsiz alış",
     "safe1": "Əşyanı görməmiş qabaqcadan pul göndərmə.",
     "safe2": "Satıcı ilə insanların çox olduğu yerdə görüş.",
-    "safe3": "Kart məlumatını və SMS kodunu heç kimə vermə."
+    "safe3": "Kart məlumatını və SMS kodunu heç kimə vermə.",
+    "pendingNote": "Bu elan admin təsdiqini gözləyir və hələ saytda görünmür."
   },
   "Reviews": {
     "title": "Satıcı haqqında rəylər",
@@ -341,7 +343,7 @@
     "addNews": "Xəbər əlavə et",
     "deleteNews": "Xəbər silinsin?",
     "promos": "Reklamlar",
-    "promosSub": "Ana səhifədə və axtarış nəticələrində “Reklam” nişanı ilə görünür.",
+    "promosSub": "Reklamın hansı səhifələrdə görünəcəyini və sırasını buradan seç. Hər birində “Reklam” nişanı olur.",
     "addPromo": "Reklam əlavə et",
     "deletePromo": "Reklam silinsin?",
     "noPromos": "Reklam yoxdur.",
@@ -351,9 +353,8 @@
     "link": "Link",
     "linkHint": "Məs.: https://example.com və ya saytın öz səhifəsi: /search",
     "place": "Yeri",
-    "place_ALL": "Hər yerdə",
-    "place_HOME": "Ana səhifə",
-    "place_SEARCH": "Axtarış nəticələri",
+    "place_HOME": "Ana səhifə: elanların arasında",
+    "place_SEARCH": "Axtarış və kateqoriyalar",
     "showOnSite": "Saytda göstər",
     "videosNav": "Videolar",
     "videosSub": "İstifadəçilərin paylaşdığı videolar. Uyğun olmayanı gizlət və ya sil.",
@@ -386,7 +387,19 @@
     "newPasswordText": "{name} üçün parol yalnız indi görünür. Kopyala və ötür, daxil olandan sonra profilində dəyişsin.",
     "copy": "Kopyala",
     "copied": "Kopyalandı",
-    "deletedBySeller": "Elan silinib"
+    "deletedBySeller": "Elan silinib",
+    "createdPending": "Elan göndərildi. Admin təsdiqləyəndən sonra saytda görünəcək.",
+    "listingsSub": "Yeni elanlar yuxarıdadır. Təsdiqlənənə qədər saytda görünmür.",
+    "approve": "Təsdiqlə",
+    "approved": "Elan təsdiqləndi",
+    "status_PENDING": "Təsdiq gözləyir",
+    "placeHint": "Harada görünsün? Bir neçə yer seçmək olar.",
+    "moveUp": "Yuxarı qaldır",
+    "place_HOME_TOP": "Ana səhifə: yuxarıda",
+    "place_SHOP": "Satış səhifəsi",
+    "place_LISTING": "Elanın səhifəsi",
+    "place_NEWS": "Xəbərlər",
+    "place_VIDEOS": "Videolar"
   },
   "Footer": {
     "about": "Azərbaycan üzrə pulsuz satış elanları. Əşyanı birbaşa sahibindən al, özününkünü vasitəçisiz sat.",

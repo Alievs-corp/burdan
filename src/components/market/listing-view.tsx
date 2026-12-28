@@ -9,6 +9,7 @@ import { categoryOf, publicListings, userOf } from "@/lib/catalog";
 import { catName, cityName, fmtDate, money, num } from "@/lib/format";
 import { contactSeller, countView, reportListing, showPhone, useDb } from "@/lib/store";
 import type { ListingDetail } from "@/lib/types";
+import { PromoSlot } from "../feed/promo";
 import { Icon } from "../icons";
 import { Modal } from "../modal";
 import { useAuth, useRun, useToast } from "../providers";
@@ -43,7 +44,7 @@ export function ListingView({ id, detail }: { id: number; detail: ListingDetail 
     if (counts) countView(id);
   }, [counts, id]);
   const staff = !!user && !!l && (user.id === l.sellerId || user.role === "ADMIN");
-  if (!l || !seller || !category || (!staff && (l.status === "HIDDEN" || !seller.enabled || l.deleted))) {
+  if (!l || !seller || !category || (!staff && (l.status === "HIDDEN" || l.status === "PENDING" || !seller.enabled || l.deleted))) {
     if (!ready) return <Loading />;
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center">
@@ -153,7 +154,7 @@ export function ListingView({ id, detail }: { id: number; detail: ListingDetail 
 
         {l.status !== "ACTIVE" && (
           <p role="status" className="mb-4 rounded-lg bg-[#fff6e5] px-4 py-3 text-[15px] font-medium text-[#5c3b00]">
-            {l.status === "SOLD" ? t("soldNote") : t("hiddenNote")}
+            {l.status === "SOLD" ? t("soldNote") : t(l.status === "PENDING" ? "pendingNote" : "hiddenNote")}
           </p>
         )}
 
@@ -280,6 +281,8 @@ export function ListingView({ id, detail }: { id: number; detail: ListingDetail 
             </div>
           </aside>
         </div>
+
+        <PromoSlot place="LISTING" className="mt-12" />
 
         {similar.length > 0 && (
           <section aria-labelledby="similar" className="mt-12 border-t border-hair pt-8">

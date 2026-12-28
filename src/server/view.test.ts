@@ -6,7 +6,7 @@ import { search } from "@/lib/catalog";
 import { closeDb, db } from "./db";
 import { MIGRATIONS } from "./schema";
 import { forgetSnapshot, refreshCounters } from "./snapshot";
-import { boss, Browser, fresh, join, listing, photo } from "./test-kit";
+import { boss, Browser, fresh, join, listing, online, photo } from "./test-kit";
 import { getListingDetail, getPublicDb, getViewerDb } from "./view";
 
 let cookie: string | null = null;
@@ -31,7 +31,7 @@ describe("a new database", () => {
     expect(await (await db()).query("select email from users where pass is not null and email like '%.example'")).toEqual([]);
     // the sequences go on after the samples
     expect(a.id).toBeGreaterThan(8);
-    expect((await a.ok("saveListing", { listing: listing() })).result).toBe(1049);
+    expect(await online(a, admin)).toBe(1049);
   });
 });
 
@@ -133,7 +133,7 @@ describe("other people's ads", () => {
   it("are short in the lists and whole on their own page", async () => {
     const description = "Çox uzun təsvir. ".repeat(30).trim();
     const photos = [photo(await a.photo()), photo(await a.photo())];
-    const adId = (await a.ok("saveListing", { listing: listing({ description, photos }) })).result;
+    const adId = await online(a, admin, { description, photos });
     const seen = async (x: Browser) => (await x.db()).listings.find((l) => l.id === adId)!;
     for (const x of [b, new Browser()]) {
       const l = await seen(x);
@@ -255,7 +255,7 @@ describe("an empty catalogue", () => {
     expect(await first.db()).toMatchObject({ favs: [], videoLikes: [], conversations: [] });
     expect((await (await boss()).db()).listings).toEqual([]);
     for (const n of ["countView", "countVideoView"] as const) expect((await guest.act(n, { id: 1 })).error).toBe("NOT_FOUND");
-    const adId = (await first.ok("saveListing", { listing: listing() })).result;
+    const adId = await online(first, await boss());
     expect((await guest.db()).listings.map((l) => l.id)).toEqual([adId]);
   }, 240_000);
 });

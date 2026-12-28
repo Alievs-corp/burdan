@@ -47,22 +47,23 @@ export const SEED_PROMOS: Promo[] = [
   {
     id: 1,
     title: { az: "Elanını pulsuz yerləşdir", ru: "Подайте объявление бесплатно", en: "Post your ad for free" },
-    text: { az: "Foto çək, qiyməti yaz — elan dərhal saytda görünür.", ru: "Сделайте фото, укажите цену — объявление сразу появится на сайте.", en: "Take a photo, set the price and your ad is online right away." },
+    text: { az: "Foto çək, qiyməti yaz — elan təsdiqlənən kimi saytda görünür.", ru: "Сделайте фото, укажите цену — объявление появится на сайте после проверки.", en: "Take a photo, set the price and your ad goes online once it is approved." },
     link: "/cabinet/listings/new",
     photo: null,
-    place: "ALL",
+    places: ["HOME", "SHOP", "SEARCH"],
     active: true,
   },
 ];
 
 export const newsOf = (db: Db): News[] => db.news;
+/** In the order chosen by the admin: the first one comes first in every place. */
 export const promosOf = (db: Db): Promo[] => db.promos;
 
 /** Newest first, drafts included. */
 export const allNews = (db: Db) => [...newsOf(db)].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id);
 /** What visitors can see, newest first. */
 export const publicNews = (db: Db) => allNews(db).filter((n) => n.published);
-export const activePromos = (db: Db, place: Exclude<PromoPlace, "ALL">) => promosOf(db).filter((p) => p.active && (p.place === "ALL" || p.place === place));
+export const activePromos = (db: Db, place: PromoPlace) => promosOf(db).filter((p) => p.active && p.places.includes(place));
 
 /** Russian and English are optional: the Azerbaijani text stands in for a missing translation. */
 export const pick = (text: Text, locale: string) => (locale === "ru" ? text.ru : locale === "en" ? text.en : "").trim() || text.az;

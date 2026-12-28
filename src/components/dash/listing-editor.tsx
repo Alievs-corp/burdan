@@ -103,7 +103,7 @@ function EditorForm({ listing, user }: { listing?: Listing; user: User }) {
           listing?.id,
         );
       },
-      listing ? t("updated") : t("created"),
+      listing ? t("updated") : t(user.role === "ADMIN" ? "created" : "createdPending"),
     );
     if (!ok) return;
     setSaved(true); // the button stays off until the ad has opened

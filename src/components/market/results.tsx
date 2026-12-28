@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { hasCondition } from "@/lib/attrs";
 import { activeCategories, search } from "@/lib/catalog";
@@ -126,14 +126,20 @@ export function ResultsView({ fixedCategory }: { fixedCategory?: string }) {
   const spKey = sp.toString();
   const params = useMemo(() => readParams(new URLSearchParams(spKey), fixedCategory), [spKey, fixedCategory]);
   const res = useMemo(() => search(db, params), [db, params]);
-  // every page of results carries the next advertisement and the next news item
+  // advertising after every sixth ad, starting with the third; each page begins with the next advertisement and carries the next news item
   const extras = useMemo(() => {
     const promos = activePromos(db, "SEARCH");
     const news = publicNews(db);
-    const p = promos[res.page % promos.length];
     const n = news[res.page % news.length];
-    // a short list gets its news item at the end
-    return { ...(n && { [Math.min(8, res.rows.length)]: <NewsCard n={n} tile /> }), ...(p && res.rows.length > 3 && { 3: <PromoTile p={p} /> }) };
+    const at: Record<number, ReactNode[]> = {};
+    // a short list gets them at the end
+    const put = (after: number, x: ReactNode) => (at[Math.min(after, res.rows.length)] ??= []).push(x);
+    promos.forEach((_, i) => {
+      const p = promos[(res.page + i) % promos.length];
+      if (i === 0 || 3 + 6 * i <= res.rows.length) put(3 + 6 * i, <PromoTile p={p} />);
+    });
+    if (n) put(8, <NewsCard n={n} tile />);
+    return at;
   }, [db, res]);
   const [drawer, setDrawer] = useState(false);
   const drawerId = useId();

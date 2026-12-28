@@ -64,7 +64,7 @@ export function ListingCard({ l, priority = false, home = false }: { l: Listing;
 }
 
 /** `extras`: position → advertising or news placed after that many ads. */
-export function CardGrid({ items, priority = 0, extras = {} }: { items: Listing[]; priority?: number; extras?: Record<number, ReactNode> }) {
+export function CardGrid({ items, priority = 0, extras = {} }: { items: Listing[]; priority?: number; extras?: Record<number, ReactNode[]> }) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 xl:grid-cols-4">
       {items.map((l, i) => (
@@ -72,7 +72,11 @@ export function CardGrid({ items, priority = 0, extras = {} }: { items: Listing[
           <li className="min-w-0">
             <ListingCard l={l} priority={i < priority} />
           </li>
-          {extras[i + 1] && <li className="min-w-0">{extras[i + 1]}</li>}
+          {extras[i + 1]?.map((x, j) => (
+            <li key={j} className="min-w-0">
+              {x}
+            </li>
+          ))}
         </Fragment>
       ))}
     </ul>

@@ -223,3 +223,4 @@ export const saveNews = (n: NewsInput) => call("saveNews", n);
 export const deleteNews = (id: number) => call("deleteNews", { id });
 export const savePromo = (p: PromoInput) => call("savePromo", p);
 export const deletePromo = (id: number) => call("deletePromo", { id });
+export const raisePromo = (id: number) => call("raisePromo", { id });

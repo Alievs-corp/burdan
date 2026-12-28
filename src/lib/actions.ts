@@ -52,6 +52,8 @@ export interface Actions {
   deleteNews: [{ id: number }, null];
   savePromo: [PromoInput, null];
   deletePromo: [{ id: number }, null];
+  /** one step up: the first ad comes first in every place */
+  raisePromo: [{ id: number }, null];
 }
 export type ActionName = keyof Actions;
 /** Small and frequent: they are answered without the whole Db, the browser corrects its own copy. */

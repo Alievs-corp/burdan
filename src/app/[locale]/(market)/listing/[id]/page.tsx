@@ -22,7 +22,7 @@ async function load(id: string) {
   const seller = l && userOf(db, l.sellerId);
   if (!l || !category || !seller) return null;
   const staff = db.session !== null && (db.session === l.sellerId || userOf(db, db.session)?.role === "ADMIN");
-  if (!staff && (l.status === "HIDDEN" || l.deleted || !seller.enabled)) return null;
+  if (!staff && (l.status === "HIDDEN" || l.status === "PENDING" || l.deleted || !seller.enabled)) return null;
   const detail = await getListingDetail(l.id);
   return { l, category, seller, detail, description: detail?.description ?? l.description, photos: detail?.photos ?? l.photos };
 }
@@ -50,7 +50,7 @@ export default async function ListingPage({ params }: Props) {
   const page = await load(id);
   if (!page) notFound();
   const { l, category, seller, detail, description, photos } = page;
-  const jsonLd = l.status !== "HIDDEN" && {
+  const jsonLd = l.status !== "HIDDEN" && l.status !== "PENDING" && {
     "@context": "https://schema.org",
     "@type": "Product",
     name: tr(l.title, locale),

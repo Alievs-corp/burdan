@@ -105,7 +105,7 @@ export function SellerListings() {
                   <Link href={`/cabinet/listings/${l.id}`} className="inline-flex min-h-11 items-center rounded-[32px] border border-panel-ink/80 px-4 text-[14px] hover:bg-panel-soft">
                     {tc("edit")}
                   </Link>
-                  {l.status !== "HIDDEN" && (
+                  {l.status !== "HIDDEN" && l.status !== "PENDING" && (
                     <DButton variant="quiet" className="!px-4 !text-[14px]" busy={busy(`sold${l.id}`)} onClick={() => run(() => setListingStatus(l.id, l.status === "SOLD" ? "ACTIVE" : "SOLD"), l.status === "SOLD" ? t("reactivated") : t("markedSold"), `sold${l.id}`)}>
                       {l.status === "SOLD" ? t("reactivate") : t("markSold")}
                     </DButton>

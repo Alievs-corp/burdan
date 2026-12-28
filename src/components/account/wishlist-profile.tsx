@@ -22,7 +22,7 @@ export function Wishlist() {
   const { ready } = useAuth();
   if (!ready) return <Loading />;
   // an ad of a blocked seller may still be in the data because of a conversation about it, but its page does not open
-  const items = [...ids].flatMap((id) => db.listings.find((l) => l.id === id && l.status !== "HIDDEN" && userOf(db, l.sellerId)?.enabled) ?? []);
+  const items = [...ids].flatMap((id) => db.listings.find((l) => l.id === id && l.status !== "HIDDEN" && l.status !== "PENDING" && userOf(db, l.sellerId)?.enabled) ?? []);
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10">
       <h1 className="mb-8 text-[28px] font-semibold tracking-[-0.02em] sm:text-[32px]">{t("title")}</h1>

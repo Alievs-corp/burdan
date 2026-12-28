@@ -256,7 +256,7 @@ describe("unused files", () => {
     await admin.ok("saveNews", { ...news, photo: photo(n2) });
     expect([await there(n1), await there(n2)]).toEqual([false, true]);
     await admin.ok("deleteNews", { id: news.id });
-    const promo = (await admin.ok("savePromo", { title: text, text, link: "/search", photo: p1, place: "ALL", active: true })).db.promos.at(-1)!;
+    const promo = (await admin.ok("savePromo", { title: text, text, link: "/search", photo: p1, places: ["HOME"], active: true })).db.promos.at(-1)!;
     expect(await there(p1)).toBe(true);
     await admin.ok("deletePromo", { id: promo.id });
     expect([await there(n2), await there(p1)]).toEqual([false, false]);

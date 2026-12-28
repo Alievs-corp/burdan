@@ -9,6 +9,7 @@ import { daysAgo, fmtDate, num } from "@/lib/format";
 import { useDb, useReady } from "@/lib/store";
 import type { Video } from "@/lib/types";
 import { publicVideos } from "@/lib/videos";
+import { PromoSlot } from "../feed/promo";
 import { Icon } from "../icons";
 import { useAuth } from "../providers";
 import { Avatar, Photo } from "../ui";
@@ -115,6 +116,7 @@ export function VideoList() {
             </button>
           ))}
         </div>
+        <PromoSlot place="VIDEOS" className="mt-3" />
         {items.length ? (
           <ul className="mt-5 grid gap-x-4 gap-y-9 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {items.map((v) => (

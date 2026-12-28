@@ -26,7 +26,7 @@ export async function seedOnce(q: Sql) {
     "news",
     d.news.map((n) => ({ id: n.id, topic: n.topic, title: json(n.title), body: json(n.body), photo_url: n.photo?.url ?? null, photo_credit: n.photo?.credit ?? null, photo_credit_url: n.photo?.creditUrl ?? null, published: n.published, created_at: n.createdAt })),
   );
-  await insert(q, "promos", d.promos.map((p) => ({ id: p.id, title: json(p.title), text: json(p.text), link: p.link, photo: p.photo, place: p.place, active: p.active })));
+  await insert(q, "promos", d.promos.map((p, i) => ({ id: p.id, title: json(p.title), text: json(p.text), link: p.link, photo: p.photo, places: p.places, position: i + 1, active: p.active })));
   if (!samples) return;
   // no password: nobody can sign in as a sample seller; the real admin comes from ADMIN_EMAIL
   const users = d.users.filter((u) => u.role !== "ADMIN");

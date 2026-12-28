@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { db } from "./db";
 import { limit, resetLimits } from "./limits";
 import { refreshCounters } from "./snapshot";
-import { ADMIN, boss, Browser, fresh, HOST, join, listing, photo, type Answer } from "./test-kit";
+import { ADMIN, boss, Browser, fresh, HOST, join, listing, online, photo, type Answer } from "./test-kit";
 
 vi.setConfig({ testTimeout: 30_000 });
 let env: Awaited<ReturnType<typeof fresh>>;
@@ -20,7 +20,7 @@ beforeEach(() => resetLimits());
 
 const code = (a: Answer<unknown>) => a.error ?? a.status;
 const G = { favs: [], videoLikes: [] };
-const newAd = async (more = {}, who = seller) => (await who.ok("saveListing", { listing: listing(more) })).result;
+const newAd = (more = {}, who = seller) => online(who, admin, more);
 
 describe("accounts", () => {
   it("registers, signs out and in again, and sets a safe cookie", async () => {
@@ -139,7 +139,7 @@ describe("request checks", () => {
   });
   it("asks for an account where one is needed, and for an admin where one is needed", async () => {
     const forAll = ["updateProfile", "changePassword", "setFav", "saveListing", "setListingStatus", "deleteListing", "reportListing", "saveReview", "deleteReview", "shareVideo", "deleteVideo", "setVideoLike", "commentVideo", "deleteVideoComment", "contactSeller", "sendMessage", "markRead"] as const;
-    const forAdmin = ["hideVideo", "setVip", "patchUser", "saveCategory", "deleteCategory", "setReport", "saveNews", "deleteNews", "savePromo", "deletePromo"] as const;
+    const forAdmin = ["hideVideo", "setVip", "patchUser", "saveCategory", "deleteCategory", "setReport", "saveNews", "deleteNews", "savePromo", "deletePromo", "raisePromo"] as const;
     for (const n of [...forAll, ...forAdmin]) expect([n, code(await guest.act(n, {}))]).toEqual([n, "LOGIN_REQUIRED"]);
     for (const n of forAdmin) expect([n, code(await seller.act(n, {}))]).toEqual([n, "FORBIDDEN"]);
   });
@@ -212,6 +212,25 @@ describe("listings", () => {
     }
     await admin.ok("setListingStatus", { id: adId, status: "ACTIVE" });
     expect((await guest.db()).listings.some((l) => l.id === adId)).toBe(true);
+  });
+
+  it("a new ad is seen by nobody else until an admin approves it", async () => {
+    const adId = (await seller.ok("saveListing", { listing: listing() })).result;
+    const status = async (b: Browser) => (await b.db()).listings.find((l) => l.id === adId)?.status;
+    expect([await status(seller), await status(admin), await status(buyer), await status(guest)]).toEqual(["PENDING", "PENDING", undefined, undefined]);
+    for (const s of ["ACTIVE", "SOLD"]) expect(code(await seller.act("setListingStatus", { id: adId, status: s }))).toBe("FORBIDDEN");
+    expect(code(await seller.act("setListingStatus", { id: adId, status: "PENDING" }))).toBe("INVALID");
+    for (const [n, x] of [["showPhone", { listingId: adId }], ["contactSeller", { listingId: adId, body: "Salam" }], ["setFav", { listingId: adId, on: true }]] as const) {
+      expect([n, code(await buyer.act(n, x))]).toEqual([n, "NOT_FOUND"]);
+    }
+    // an edit does not publish it
+    await seller.ok("saveListing", { id: adId, listing: listing({ title: "Düzəldilmiş" }) });
+    expect(await status(guest)).toBeUndefined();
+    await admin.ok("setListingStatus", { id: adId, status: "ACTIVE" });
+    expect(await status(guest)).toBe("ACTIVE");
+    const own = (await admin.ok("saveListing", { listing: listing() })).result;
+    expect((await guest.db()).listings.some((l) => l.id === own)).toBe(true);
+    for (const id of [adId, own]) await admin.ok("deleteListing", { id });
   });
 
   it("a deleted ad stays only in its conversations and for the admin in reports", async () => {
@@ -291,20 +310,13 @@ describe("phones", () => {
 });
 
 describe("limits for one account", () => {
-  it("50 active ads, also when they are added together", async () => {
+  it("the number of ads has none", async () => {
     const s = await join("Çox Elan");
-    const first = await newAd({}, s);
     await (await db()).query(
-      "insert into listings (title, description, price, negotiable, delivery, city, category_id, seller_id, phone, created_at) select 'Elan', 'Uzun təsvir', 1, false, false, 'Bakı', 3, $1, '1', now() from generate_series(1, 48)",
+      "insert into listings (title, description, price, negotiable, delivery, city, category_id, seller_id, phone, created_at) select 'Elan', 'Uzun təsvir', 1, false, false, 'Bakı', 3, $1, '1', now() from generate_series(1, 60)",
       [s.id],
     );
-    const two = await Promise.all([1, 2].map(() => s.act("saveListing", { listing: listing() })));
-    expect(two.map(code).sort()).toEqual([200, "LIMIT"]);
-    await s.ok("setListingStatus", { id: first, status: "SOLD" });
     await newAd({}, s);
-    expect(code(await s.act("setListingStatus", { id: first, status: "ACTIVE" }))).toBe("LIMIT");
-    // an edit is always possible
-    await s.ok("saveListing", { id: first, listing: listing() });
     await (await db()).query("delete from listings where seller_id = $1", [s.id]);
     await admin.ok("setVip", { id: 1045, vip: false });
   });
@@ -572,13 +584,18 @@ describe("admin", () => {
   });
 
   it("promos", async () => {
-    const p = { title: { az: "Reklam", ru: "", en: "" }, text: { az: "", ru: "", en: "" }, link: " https://example.com/a ", photo: null, place: "HOME", active: false };
+    const p = { title: { az: "Reklam", ru: "", en: "" }, text: { az: "", ru: "", en: "" }, link: " https://example.com/a ", photo: null, places: ["HOME", "VIDEOS"], active: false };
     const made = (await admin.ok("savePromo", p)).db.promos.find((x) => x.title.az === "Reklam")!;
     expect(made).toEqual({ ...p, id: 2, link: "https://example.com/a" });
     expect((await guest.db()).promos.some((x) => x.id === 2)).toBe(false);
     await admin.ok("savePromo", { ...made, active: true });
     expect((await guest.db()).promos.some((x) => x.id === 2)).toBe(true);
     for (const link of ["javascript:alert(1)", "//evil.test", "http://x.az", ""]) expect(code(await admin.act("savePromo", { ...p, link }))).toBe("LINK");
+    expect(code(await admin.act("savePromo", { ...p, places: [] }))).toBe("PLACE");
+    for (const places of [["ALL"], "HOME", undefined]) expect(code(await admin.act("savePromo", { ...p, places }))).toBe("INVALID");
+    expect((await admin.db()).promos.map((x) => x.id)).toEqual([1, 2]);
+    for (let i = 0; i < 2; i++) expect((await admin.ok("raisePromo", { id: 2 })).db.promos.map((x) => x.id)).toEqual([2, 1]);
+    expect(code(await admin.act("raisePromo", { id: 99999 }))).toBe("NOT_FOUND");
     expect((await admin.ok("deletePromo", { id: 2 })).db.promos.some((x) => x.id === 2)).toBe(false);
   });
 });

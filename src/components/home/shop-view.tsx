@@ -53,7 +53,7 @@ export function ShopView() {
   const db = useDb();
   const listings = publicListings(db);
   const categories = activeCategories(db);
-  const promos = activePromos(db, "HOME");
+  const promos = activePromos(db, "SHOP");
   const vip = listings.filter((l) => l.vip);
   const featured = [...vip, ...listings.filter((l) => !l.vip)].filter((l) => l.photos.length);
   const bands = categories
@@ -74,6 +74,9 @@ export function ShopView() {
             <CategoryBand {...b} flip={i % 2 === 1} />
             {promos[i + 1] && <PromoBanner p={promos[i + 1]} />}
           </Fragment>
+        ))}
+        {promos.slice(bands.length + 1).map((p) => (
+          <PromoBanner key={p.id} p={p} />
         ))}
 
         <section aria-labelledby="cities">

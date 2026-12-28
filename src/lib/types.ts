@@ -1,7 +1,8 @@
 export type Role = "USER" | "ADMIN";
 export type Condition = "NEW" | "LIKE_NEW" | "GOOD" | "FAIR";
 export const CONDITIONS: Condition[] = ["NEW", "LIKE_NEW", "GOOD", "FAIR"];
-export type ListingStatus = "ACTIVE" | "SOLD" | "HIDDEN";
+/** PENDING: a new ad that waits for an admin; only its seller and admins see it */
+export type ListingStatus = "PENDING" | "ACTIVE" | "SOLD" | "HIDDEN";
 export type ReportStatus = "OPEN" | "RESOLVED" | "DISMISSED";
 
 export interface User {
@@ -133,7 +134,8 @@ export interface News {
   createdAt: string;
 }
 
-export const PROMO_PLACES = ["ALL", "HOME", "SEARCH"] as const;
+/** HOME_TOP: under the search box of the home page · HOME: lower, between its rows · SHOP, SEARCH (and categories), LISTING, NEWS, VIDEOS: those pages */
+export const PROMO_PLACES = ["HOME_TOP", "HOME", "SHOP", "SEARCH", "LISTING", "NEWS", "VIDEOS"] as const;
 export type PromoPlace = (typeof PROMO_PLACES)[number];
 /** paid or in-house advertising, always shown with a "Reklam" label */
 export interface Promo {
@@ -142,7 +144,7 @@ export interface Promo {
   text: Text;
   link: string;
   photo: string | null;
-  place: PromoPlace;
+  places: PromoPlace[];
   active: boolean;
 }
 

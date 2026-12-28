@@ -68,11 +68,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const t = useTranslations("Dash");
   const { allowed, user, ready } = useRequireAuth("ADMIN");
   const pathname = usePathname();
-  const open = useDb().reports.filter((r) => r.status === "OPEN").length;
+  const db = useDb();
+  const open = db.reports.filter((r) => r.status === "OPEN").length;
+  const pending = db.listings.filter((l) => l.status === "PENDING").length;
 
   const main: Item[] = [
     { href: "/admin", label: t("overview"), icon: LayoutDashboardIcon },
-    { href: "/admin/listings", label: t("allListings"), icon: PackageIcon },
+    { href: "/admin/listings", label: t("allListings"), icon: PackageIcon, badge: pending },
     { href: "/admin/users", label: t("users"), icon: UsersIcon },
     { href: "/admin/categories", label: t("categories"), icon: FolderIcon },
   ];

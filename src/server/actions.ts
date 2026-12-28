@@ -140,16 +140,10 @@ interface Ad {
   categoryId: number;
   shown: boolean;
 }
-const AD = `select l.id, l.seller_id as "sellerId", l.status, l.category_id as "categoryId", (l.status <> 'HIDDEN' and u.enabled and c.active) as shown
+const AD = `select l.id, l.seller_id as "sellerId", l.status, l.category_id as "categoryId", (l.status not in ('HIDDEN', 'PENDING') and u.enabled and c.active) as shown
   from listings l join users u on u.id = l.seller_id join categories c on c.id = l.category_id where l.id = $1 and l.deleted_at is null`;
 /** One user's changes one after another, so that parallel requests cannot pass a limit together. */
 const lockUser = (q: Sql, userId: number) => q.query("select 1 from users where id = $1 for update", [userId]);
-const MAX_ACTIVE = 50;
-async function roomForAd(q: Sql, sellerId: number) {
-  await lockUser(q, sellerId);
-  const { n } = await one<{ n: number }>(q, "select count(*)::int as n from listings where seller_id = $1 and status = 'ACTIVE' and deleted_at is null", [sellerId]);
-  if (n >= MAX_ACTIVE) no("LIMIT");
-}
 /** An ad that the viewer can open. */
 async function visibleAd(q: Sql, c: Ctx, adId: number): Promise<Ad> {
   const l = await one<Ad>(q, AD, [adId]);
@@ -225,7 +219,6 @@ const saveListing: Handler<"saveListing"> = async (c, input) => {
 
   return write(async (q) => {
     const old = adId ? await ownAd(q, c, adId) : null;
-    if (!old) await roomForAd(q, u.userId);
     const cat = await one<{ slug: string; active: boolean }>(q, "select slug, active from categories where id = $1 for share", [categoryId], "INVALID");
     // an ad may stay in a category that was switched off later
     if (!cat.active && old?.categoryId !== categoryId) no("INVALID");
@@ -246,9 +239,9 @@ const saveListing: Handler<"saveListing"> = async (c, input) => {
       c.dropped.push(...before.map((p) => p.url).filter((p) => !urls.includes(p)));
     } else {
       const [row] = await q.query<{ id: number }>(
-        `insert into listings (title, description, price, negotiable, delivery, condition, city, district, category_id, attrs, phone, seller_id, created_at)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) returning id`,
-        [...values, u.userId, bakuNow()],
+        `insert into listings (title, description, price, negotiable, delivery, condition, city, district, category_id, attrs, phone, seller_id, created_at, status)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) returning id`,
+        [...values, u.userId, bakuNow(), u.role === "ADMIN" ? "ACTIVE" : "PENDING"],
       );
       saved = row.id;
       await q.query("update users set phone = $2 where id = $1 and phone is null", [u.userId, tel]);
@@ -271,10 +264,8 @@ const setListingStatus: Handler<"setListingStatus"> = async (c, input) => {
   const [adId, status] = [id(x.id), oneOf<ListingStatus>(x.status, ["ACTIVE", "SOLD", "HIDDEN"])];
   await write(async (q) => {
     const l = await ownAd(q, c, adId);
-    // a seller cannot bring back an ad that a moderator has hidden
-    if ((l.status === "HIDDEN" || status === "HIDDEN") && u.role !== "ADMIN") no("FORBIDDEN");
-    // an admin who shows an ad again decides about that ad, not about the seller's number of ads
-    if (status === "ACTIVE" && l.status !== "ACTIVE" && u.role !== "ADMIN") await roomForAd(q, u.userId);
+    // a seller cannot publish an ad that waits for approval or that a moderator has hidden
+    if ((l.status === "HIDDEN" || l.status === "PENDING" || status === "HIDDEN") && u.role !== "ADMIN") no("FORBIDDEN");
     await q.query("update listings set status = $2 where id = $1", [adId, status]);
   });
   return null;
@@ -609,7 +600,9 @@ const deleteNews: Handler<"deleteNews"> = async (c, input) => {
 const savePromo: Handler<"savePromo"> = async (c, input) => {
   admin(c);
   const x = obj(input);
-  const [promoId, title, about, place, active] = [optionalId(x.id), text(x.title, 1, 80), text(x.text, 0, 200), oneOf(x.place, PROMO_PLACES), bool(x.active)];
+  const [promoId, title, about, active] = [optionalId(x.id), text(x.title, 1, 80), text(x.text, 0, 200), bool(x.active)];
+  const places = Array.isArray(x.places) ? [...new Set(x.places.map((p) => oneOf(p, PROMO_PLACES)))] : no("INVALID");
+  if (!places.length) no("PLACE");
   const link = str(x.link, 0, 500);
   if (!isPromoLink(link)) no("LINK");
   const photo = x.photo === null ? null : url(x.photo);
@@ -617,9 +610,21 @@ const savePromo: Handler<"savePromo"> = async (c, input) => {
     const old = promoId ? await one<{ photo: string | null }>(q, "select photo from promos where id = $1 for update", [promoId]) : null;
     if (photo) await ownFiles(q, c, [photo], "image", [old?.photo ?? null]);
     if (old && old.photo !== photo) c.dropped.push(old.photo);
-    const values = [json(title), json(about), link, photo, place, active];
-    if (promoId) await q.query("update promos set title = $2, text = $3, link = $4, photo = $5, place = $6, active = $7 where id = $1", [promoId, ...values]);
-    else await q.query("insert into promos (title, text, link, photo, place, active) values ($1, $2, $3, $4, $5, $6)", values);
+    const values = [json(title), json(about), link, photo, places, active];
+    if (promoId) await q.query("update promos set title = $2, text = $3, link = $4, photo = $5, places = $6, active = $7 where id = $1", [promoId, ...values]);
+    else await q.query("insert into promos (title, text, link, photo, places, active, position) values ($1, $2, $3, $4, $5, $6, (select coalesce(max(position), 0) + 1 from promos))", values);
+  });
+  return null;
+};
+const raisePromo: Handler<"raisePromo"> = async (c, input) => {
+  admin(c);
+  const promoId = id(obj(input).id);
+  await write(async (q) => {
+    const order = (await q.query<{ id: number }>("select id from promos order by position, id for update")).map((p) => p.id);
+    const i = order.indexOf(promoId);
+    if (i < 0) no("NOT_FOUND");
+    if (i > 0) [order[i - 1], order[i]] = [order[i], order[i - 1]];
+    await q.query("update promos p set position = x.n from unnest($1::int[]) with ordinality as x (id, n) where x.id = p.id", [order]);
   });
   return null;
 };
@@ -633,5 +638,5 @@ const deletePromo: Handler<"deletePromo"> = async (c, input) => {
 export const ACTIONS: { [N in ActionName]: Handler<N> } = {
   register, login, logout, updateProfile, changePassword, setFav, saveListing, setListingStatus, deleteListing, showPhone, countView, reportListing, saveReview, deleteReview, shareVideo, deleteVideo,
   hideVideo, setVideoLike, countVideoView, commentVideo, deleteVideoComment, contactSeller, sendMessage, markRead, setVip, patchUser, resetPassword, saveCategory, deleteCategory, setReport, saveNews, deleteNews,
-  savePromo, deletePromo,
+  savePromo, deletePromo, raisePromo,
 };

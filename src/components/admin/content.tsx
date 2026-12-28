@@ -4,6 +4,7 @@ import { ImagePlusIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/shadcn/button";
+import { Checkbox } from "@/components/shadcn/checkbox";
 import { DropdownMenuItem } from "@/components/shadcn/dropdown-menu";
 import { Input } from "@/components/shadcn/input";
 import { Label } from "@/components/shadcn/label";
@@ -15,7 +16,7 @@ import { Link } from "@/i18n/navigation";
 import { userOf } from "@/lib/catalog";
 import { allNews, pick } from "@/lib/feed";
 import { fmtDate, num } from "@/lib/format";
-import { deleteNews, deletePromo, deleteVideo, hideVideo, saveNews, savePromo, useDb, type NewsInput, type PromoInput } from "@/lib/store";
+import { deleteNews, deletePromo, deleteVideo, hideVideo, raisePromo, saveNews, savePromo, useDb, type NewsInput, type PromoInput } from "@/lib/store";
 import { NEWS_TOPICS, PROMO_PLACES, type News, type Promo, type Text, type Video } from "@/lib/types";
 import { uploadPhoto } from "@/lib/upload";
 import { allVideos } from "@/lib/videos";
@@ -200,9 +201,19 @@ function PromoForm({ start, onClose }: { start: PromoInput; onClose: () => void 
       <Field id="link" label={t("link")} hint={t("linkHint")}>
         <Input id="link" required maxLength={500} placeholder="https://" value={p.link} onChange={(e) => set({ link: e.target.value })} />
       </Field>
-      <Field id="place" label={t("place")}>
-        <Pick id="place" value={p.place} onChange={(place) => set({ place })} options={PROMO_PLACES.map((x) => ({ value: x, label: t(`place_${x}`) }))} />
-      </Field>
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">{t("placeHint")}</legend>
+        <div className="grid gap-x-4 sm:grid-cols-2">
+          {PROMO_PLACES.map((x) => (
+            <div key={x} className="flex min-h-10 items-center gap-3">
+              <Checkbox id={`place-${x}`} checked={p.places.includes(x)} onCheckedChange={(on) => set({ places: PROMO_PLACES.filter((y) => (y === x ? on === true : p.places.includes(y))) })} />
+              <Label htmlFor={`place-${x}`} className="font-normal">
+                {t(`place_${x}`)}
+              </Label>
+            </div>
+          ))}
+        </div>
+      </fieldset>
       <PhotoField src={p.photo} busy={uploading} onBusy={setUploading} onChange={(photo) => set({ photo })} />
       <ShowSwitch on={p.active} onChange={(active) => set({ active })} />
     </FormDialog>
@@ -220,7 +231,7 @@ export function AdminPromos() {
   return (
     <>
       <PageHeader title={t("promos")} sub={t("promosSub")}>
-        <Button onClick={() => setEdit({ title: NONE, text: NONE, link: "", photo: null, place: "ALL", active: true })}>
+        <Button onClick={() => setEdit({ title: NONE, text: NONE, link: "", photo: null, places: ["HOME_TOP"], active: true })}>
           <PlusIcon /> {t("addPromo")}
         </Button>
       </PageHeader>
@@ -228,6 +239,7 @@ export function AdminPromos() {
         rows={promos}
         empty={t("noPromos")}
         columns={[
+          { head: t("order"), cell: (p) => promos.indexOf(p) + 1, className: "num" },
           {
             head: t("fTitle"),
             cell: (p) => (
@@ -237,13 +249,14 @@ export function AdminPromos() {
               </span>
             ),
           },
-          { head: t("place"), cell: (p) => t(`place_${p.place}`) },
+          { head: t("place"), cell: (p) => <span className="block min-w-48 max-w-72 whitespace-normal">{p.places.map((x) => t(`place_${x}`)).join(" · ")}</span> },
           { head: t("link"), cell: (p) => <span className="block max-w-52 truncate" translate="no">{p.link}</span>, className: "text-muted-foreground" },
           { head: t("status"), cell: (p) => <Tone tone={p.active ? "good" : "neutral"}>{t(p.active ? "status_ACTIVE" : "status_HIDDEN")}</Tone> },
         ]}
         actions={(p) => (
           <RowMenu name={pick(p.title, locale)} busy={busy(String(p.id))}>
             <DropdownMenuItem onSelect={() => setEdit(p)}>{tc("edit")}</DropdownMenuItem>
+            {promos[0] !== p && <DropdownMenuItem onSelect={() => void run(() => raisePromo(p.id), t("saved"), String(p.id))}>{t("moveUp")}</DropdownMenuItem>}
             <DropdownMenuItem onSelect={() => void run(() => savePromo({ ...p, active: !p.active }), t("saved"), String(p.id))}>{t(p.active ? "hide" : "show")}</DropdownMenuItem>
             <DropdownMenuItem variant="destructive" onSelect={() => setToDelete(p)}>
               {tc("delete")}

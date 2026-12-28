@@ -127,7 +127,7 @@ export function AdminOverview() {
     <>
       <PageHeader title={t("overview")} sub={t("adminSub")} />
       <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
-        <Stat href="/admin/listings" icon={PackageIcon} label={t("activeListings")} value={num(count("ACTIVE"), locale)} hint={`${t("status_SOLD")}: ${count("SOLD")} · ${t("status_HIDDEN")}: ${count("HIDDEN")}`} />
+        <Stat href="/admin/listings" icon={PackageIcon} label={t("activeListings")} value={num(count("ACTIVE"), locale)} hint={`${t("status_PENDING")}: ${count("PENDING")} · ${t("status_SOLD")}: ${count("SOLD")} · ${t("status_HIDDEN")}: ${count("HIDDEN")}`} />
         <Stat href="/admin/users" icon={UsersIcon} label={t("users")} value={num(db.users.length, locale)} hint={`${t("disabled")}: ${db.users.filter((u) => !u.enabled).length}`} />
         <Stat href="/admin/listings" icon={EyeIcon} label={t("totalViews")} value={num(listings.reduce((n, l) => n + l.views, 0), locale)} />
         <Stat href="/admin/reports" icon={FlagIcon} label={t("openReports")} value={num(db.reports.filter((r) => r.status === "OPEN").length, locale)} />

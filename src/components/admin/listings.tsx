@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Button } from "@/components/shadcn/button";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/shadcn/dropdown-menu";
 import { Link } from "@/i18n/navigation";
 import { categoryOf, fold, userOf } from "@/lib/catalog";
@@ -12,7 +13,7 @@ import type { Listing, ListingStatus } from "@/lib/types";
 import { useRun } from "../providers";
 import { Ask, DataTable, Filter, PageHeader, RowMenu, SearchInput, Thumb, Tone } from "./shared";
 
-const TONE = { ACTIVE: "good", SOLD: "neutral", HIDDEN: "bad" } as const;
+const TONE = { PENDING: "warn", ACTIVE: "good", SOLD: "neutral", HIDDEN: "bad" } as const;
 
 export function AdminListings() {
   const t = useTranslations("Dash");
@@ -23,16 +24,16 @@ export function AdminListings() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<"all" | ListingStatus>("all");
   const [toDelete, setToDelete] = useState<Listing | null>(null);
-  const found = db.listings.filter((l) => !l.deleted && fold(`${allTexts(l.title).join(" ")} ${l.id} ${l.phone} ${userOf(db, l.sellerId)?.name}`).includes(fold(q.trim()))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const found = db.listings.filter((l) => !l.deleted && fold(`${allTexts(l.title).join(" ")} ${l.id} ${l.phone} ${userOf(db, l.sellerId)?.name}`).includes(fold(q.trim()))).sort((a, b) => Number(b.status === "PENDING") - Number(a.status === "PENDING") || b.createdAt.localeCompare(a.createdAt));
   return (
     <>
-      <PageHeader title={t("allListings")}>
+      <PageHeader title={t("allListings")} sub={t("listingsSub")}>
         <SearchInput value={q} onChange={setQ} />
       </PageHeader>
       <Filter
         value={status}
         onChange={setStatus}
-        options={(["all", "ACTIVE", "SOLD", "HIDDEN"] as const).map((v) => ({ value: v, label: v === "all" ? t("filterAll") : t(`status_${v}`), count: v === "all" ? found.length : found.filter((l) => l.status === v).length }))}
+        options={(["all", "PENDING", "ACTIVE", "SOLD", "HIDDEN"] as const).map((v) => ({ value: v, label: v === "all" ? t("filterAll") : t(`status_${v}`), count: v === "all" ? found.length : found.filter((l) => l.status === v).length }))}
       />
       <DataTable
         key={status}
@@ -66,8 +67,13 @@ export function AdminListings() {
             cell: (l) => {
               const open = db.reports.filter((r) => r.listingId === l.id && r.status === "OPEN").length;
               return (
-                <span className="flex gap-1.5">
+                <span className="flex items-center gap-1.5">
                   <Tone tone={TONE[l.status]}>{t(`status_${l.status}`)}</Tone>
+                  {l.status === "PENDING" && (
+                    <Button size="sm" disabled={busy(String(l.id))} aria-label={`${t("approve")}: ${tr(l.title, locale)}`} onClick={() => void run(() => setListingStatus(l.id, "ACTIVE"), t("approved"), String(l.id))}>
+                      {t("approve")}
+                    </Button>
+                  )}
                   {l.vip && <Tone tone="strong">VIP</Tone>}
                   {open > 0 && (
                     <Tone tone="warn">
