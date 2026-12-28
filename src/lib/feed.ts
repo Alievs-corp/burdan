@@ -13,6 +13,7 @@ export const SEED_NEWS: News[] = [
     },
     photo: { id: 1, url: "/photos/laptop-0.webp", credit: "P2u111 · CC BY 4.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Lenovo_ThinkPad_T490.jpg" },
     published: true,
+    views: 0,
     createdAt: "2026-12-19T20:46:00",
   },
   {
@@ -26,6 +27,7 @@ export const SEED_NEWS: News[] = [
     },
     photo: { id: 2, url: "/photos/b-iphone15-0.webp", credit: "IPHONE 15 · CC BY-SA 4.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Apple_iPhone_15_Pro.jpg" },
     published: true,
+    views: 0,
     createdAt: "2026-12-19T20:12:00",
   },
   {
@@ -39,6 +41,7 @@ export const SEED_NEWS: News[] = [
     },
     photo: { id: 3, url: "/photos/hyundai-0.webp", credit: "Mr.choppers · CC BY-SA 3.0 · Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:2021_Hyundai_Elantra_Limited_in_Quartz_White,_front_right.jpg" },
     published: true,
+    views: 0,
     createdAt: "2026-12-19T18:00:00",
   },
 ];

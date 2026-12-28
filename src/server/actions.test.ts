@@ -262,6 +262,20 @@ describe("listings", () => {
     expect(code(await seller.act("deleteListing", { id: adId }))).toBe("NOT_FOUND");
   });
 
+  it("counts a news view once per visitor and never for an admin", async () => {
+    const views = async () => (await refreshCounters(), await guest.db()).news.find((n) => n.id === 3)!.views;
+    const before = await views();
+    await admin.ok("countNewsView", { id: 3 });
+    expect(await views()).toBe(before);
+    await guest.ok("countNewsView", { id: 3 });
+    await guest.ok("countNewsView", { id: 3 });
+    expect(await views()).toBe(before + 1);
+    // still there after everything is read again
+    await admin.ok("saveNews", (await admin.db()).news.find((n) => n.id === 3)!);
+    expect((await guest.db()).news.find((n) => n.id === 3)!.views).toBe(before + 1);
+    expect(code(await guest.act("countNewsView", { id: 9999 }))).toBe("NOT_FOUND");
+  });
+
   it("counts a view once per visitor and never for the owner", async () => {
     const adId = await newAd();
     const views = async () => (await refreshCounters(), await guest.db()).listings.find((l) => l.id === adId)!.views;

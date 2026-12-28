@@ -54,7 +54,7 @@ const load = async () =>
       reviews: await q.query<Review>(`select id, seller_id as "sellerId", author_id as "authorId", rating, body, ${at("created_at")} from reviews order by id`),
       reports: await q.query<Report>(`select id, listing_id as "listingId", reporter_id as "reporterId", reason, status, ${at("created_at")} from reports order by id`),
       news: await q.query<News>(
-        `select id, topic, title, body, published, ${at("created_at")},
+        `select id, topic, title, body, published, views, ${at("created_at")},
            case when photo_url is not null then jsonb_build_object('id', id, 'url', photo_url, 'credit', photo_credit, 'creditUrl', photo_credit_url) end as photo
          from news order by id`,
       ),
@@ -97,21 +97,23 @@ async function current(): Promise<Raw> {
 export function refreshCounters(): Promise<void> {
   return (shared.burdanCounting ??= (async () => {
     const q = await db();
-    const [views, saves, watched, likes] = await Promise.all([
+    const [views, saves, watched, likes, read] = await Promise.all([
       q.query<{ id: number; n: number }>("select id, views as n from listings where views > 0"),
       q.query<{ id: number; n: number }>("select listing_id as id, count(*)::int as n from favourites group by 1"),
       q.query<{ id: number; n: number }>("select id, views as n from videos where views > 0"),
       q.query<{ id: number; n: number }>("select video_id as id, count(*)::int as n from video_likes group by 1"),
+      q.query<{ id: number; n: number }>("select id, views as n from news where views > 0"),
     ]);
     const raw = shared.burdanRaw;
     if (!raw) return;
     const map = (rows: { id: number; n: number }[]) => new Map(rows.map((r) => [r.id, r.n]));
-    const [v, s, w, k] = [map(views), map(saves), map(watched), map(likes)];
+    const [v, s, w, k, r] = [map(views), map(saves), map(watched), map(likes), map(read)];
     shared.burdanRaw = {
       ...raw,
       countedAt: Date.now(),
       listings: raw.listings.map((l) => ({ ...l, views: v.get(l.id) ?? 0, saves: s.get(l.id) ?? 0 })),
       videos: raw.videos.map((x) => ({ ...x, views: w.get(x.id) ?? 0, likes: k.get(x.id) ?? 0 })),
+      news: raw.news.map((x) => ({ ...x, views: r.get(x.id) ?? 0 })),
     };
   })().finally(() => (shared.burdanCounting = undefined)));
 }

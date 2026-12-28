@@ -144,6 +144,7 @@ export interface News {
   body: Text;
   photo: Photo | null;
   published: boolean;
+  views: number;
   createdAt: string;
 }
 

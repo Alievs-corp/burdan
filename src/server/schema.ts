@@ -252,4 +252,7 @@ export const MIGRATIONS: string[] = [
   -- "Continue with Google": Google's own number of the account. Such an account has no password (pass is null).
   alter table users add column google_sub text unique;
   `,
+  `
+  alter table news add column views integer not null default 0;
+  `,
 ];

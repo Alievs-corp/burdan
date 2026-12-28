@@ -415,6 +415,15 @@ const setVideoLike: Handler<"setVideoLike"> = async (c, input) => {
   return null;
 };
 const countVideoView: Handler<"countVideoView"> = (c, input) => count(c, "videos", input);
+/** Like the others, but news has no owner: the admins who write it are not counted. */
+const countNewsView: Handler<"countNewsView"> = async (c, input) => {
+  const x = id(obj(input).id);
+  byIp(c, "view", 1000, 10 * MIN);
+  const d = await db();
+  await one(d, "select 1 from news where id = $1 and published", [x]);
+  if (c.session?.role !== "ADMIN" && firstTime(`view:news:${x}:${c.ip}`, 6 * HOUR)) await d.query("update news set views = views + 1 where id = $1", [x]);
+  return null;
+};
 const commentVideo: Handler<"commentVideo"> = async (c, input) => {
   const u = me(c);
   const x = obj(input);
@@ -653,6 +662,6 @@ const deletePromo: Handler<"deletePromo"> = async (c, input) => {
 
 export const ACTIONS: { [N in ActionName]: Handler<N> } = {
   register, login, keepGuest, logout, updateProfile, changePassword, setFav, saveListing, setListingStatus, deleteListing, showPhone, countView, reportListing, saveReview, deleteReview, shareVideo, deleteVideo,
-  hideVideo, setVideoLike, countVideoView, commentVideo, deleteVideoComment, contactSeller, sendMessage, markRead, setVip, patchUser, resetPassword, saveCategory, deleteCategory, setReport, saveNews, deleteNews,
+  hideVideo, setVideoLike, countVideoView, countNewsView, commentVideo, deleteVideoComment, contactSeller, sendMessage, markRead, setVip, patchUser, resetPassword, saveCategory, deleteCategory, setReport, saveNews, deleteNews,
   savePromo, deletePromo, raisePromo,
 };

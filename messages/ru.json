@@ -426,6 +426,8 @@
   "Feed": {
     "news": "Новость",
     "new": "Новое",
+    "postAd": "Подайте бесплатное объявление на Burdan.az",
+    "views": "{count, plural, one {{shown} просмотр} few {{shown} просмотра} many {{shown} просмотров} other {{shown} просмотра}}",
     "newsTitle": "Новости",
     "newsSub": "Последние новости и обновления сайта.",
     "otherNews": "Другие новости",

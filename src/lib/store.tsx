@@ -208,6 +208,12 @@ export function countVideoView(id: number) {
   watched.add(id);
   quiet("countVideoView", { id }).catch(() => {});
 }
+const readNews = new Set<number>();
+export function countNewsView(id: number) {
+  if (readNews.has(id)) return;
+  readNews.add(id);
+  quiet("countNewsView", { id }).catch(() => {});
+}
 export const commentVideo = (id: number, body: string) => call("commentVideo", { id, body });
 export const deleteVideoComment = (id: number, commentId: number) => call("deleteVideoComment", { id, commentId });
 

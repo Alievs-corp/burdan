@@ -1,6 +1,6 @@
 import type { Category, ListingInput, ListingStatus, News, Promo, ReportStatus, User, Video } from "./types";
 
-export type NewsInput = Omit<News, "id" | "createdAt"> & { id?: number };
+export type NewsInput = Omit<News, "id" | "createdAt" | "views"> & { id?: number };
 export type PromoInput = Omit<Promo, "id"> & { id?: number };
 export type CategoryInput = Omit<Category, "id"> & { id?: number };
 export type VideoInput = Pick<Video, "kind" | "src" | "poster" | "title" | "text" | "listingId">;
@@ -43,6 +43,7 @@ export interface Actions {
   contactSeller: [{ listingId: number; body: string }, number];
   sendMessage: [{ conversationId: number; body: string }, null];
   markRead: [{ conversationId: number }, null];
+  countNewsView: [{ id: number }, null];
   setVip: [{ id: number; vip: boolean }, null];
   patchUser: [{ id: number; enabled?: boolean; role?: User["role"] }, null];
   /** gives the account a new random password and signs it out everywhere; the password is told only here */
@@ -59,5 +60,5 @@ export interface Actions {
 }
 export type ActionName = keyof Actions;
 /** Small and frequent: they are answered without the whole Db, the browser corrects its own copy. */
-export const QUIET = ["countView", "countVideoView", "setFav", "setVideoLike", "showPhone"] as const satisfies ActionName[];
+export const QUIET = ["countView", "countVideoView", "countNewsView", "setFav", "setVideoLike", "showPhone"] as const satisfies ActionName[];
 export type QuietName = (typeof QUIET)[number];
