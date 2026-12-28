@@ -18,6 +18,7 @@ export function HomeView() {
   const db = useDb();
   const listings = publicListings(db);
   const videos = publicVideos(db).slice(0, 6);
+  const promos = activePromos(db, "HOME");
   const news = publicNews(db).slice(0, 4);
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-14 sm:px-6 lg:px-8 2xl:max-w-[1440px]">
@@ -46,14 +47,9 @@ export function HomeView() {
           <CategoryQuads categories={activeCategories(db)} listings={listings} />
         </Sheet>
       )}
-      {activePromos(db, "HOME").length > 0 && (
-        <Sheet className="pb-14 pt-6">
-          <PromoSlot place="HOME" />
-        </Sheet>
-      )}
-      {listings.length > 0 && (
+      {(listings.length > 0 || promos.length > 0) && (
         <Sheet last className="pt-6">
-          <TileRow id="fresh" title={t("fresh")} href="/search?sort=newest" items={listings} />
+          <TileRow id="fresh" title={t("fresh")} href="/search?sort=newest" items={listings} promos={promos} />
         </Sheet>
       )}
     </div>

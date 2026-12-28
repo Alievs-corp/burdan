@@ -68,21 +68,24 @@ export function PromoSlot({ place, className = "" }: { place: PromoPlace; classN
   );
 }
 
-/** Same footprint as a listing card, for the search results; the "Reklam" label keeps it apart from real listings. */
-export function PromoTile({ p }: { p: Promo }) {
+/** Same footprint as a listing card (`home`: the home page card); the "Reklam" label keeps it apart from real listings. Without a photo the title fills the picture. */
+export function PromoTile({ p, home = false }: { p: Promo; home?: boolean }) {
   const locale = useLocale();
   return (
     <PromoLink p={p} className="group block">
-      <span className="relative block aspect-square overflow-hidden rounded-card bg-violet text-white">
+      <span className={`relative block overflow-hidden bg-violet text-white ${home ? "aspect-[4/3] rounded-[20px]" : "aspect-square rounded-card"}`}>
         {p.photo ? (
           <Photo src={p.photo} alt="" fill sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
         ) : (
-          <Icon name="arrowRight" size={40} strokeWidth={1.4} className="absolute bottom-4 right-4 transition-transform group-hover:translate-x-1" />
+          <>
+            <span className="absolute inset-x-3 top-10 line-clamp-3 break-words text-[18px] font-semibold leading-[1.15] tracking-[-0.03em] sm:inset-x-4 sm:top-12 sm:text-[22px]">{pick(p.title, locale)}</span>
+            <Icon name="arrowRight" size={24} strokeWidth={1.8} className="absolute bottom-3 right-3 transition-transform group-hover:translate-x-1 sm:bottom-4 sm:right-4" />
+          </>
         )}
         <PromoBadge className="absolute left-2 top-2 sm:left-3 sm:top-3" />
       </span>
-      <span className="mt-3 line-clamp-2 text-[16px] font-semibold leading-[1.35]">{pick(p.title, locale)}</span>
-      {p.text.az && <span className="mt-0.5 line-clamp-2 text-[14px] leading-[1.35] text-foggy">{pick(p.text, locale)}</span>}
+      {p.photo && <span className={`line-clamp-2 text-[16px] font-semibold leading-[1.35] ${home ? "mt-2 px-0.5" : "mt-3"}`}>{pick(p.title, locale)}</span>}
+      {p.text.az && <span className={`${p.photo ? "mt-0.5" : "mt-2"} ${home ? "px-0.5" : ""} line-clamp-2 text-[14px] leading-[1.35] text-foggy`}>{pick(p.text, locale)}</span>}
     </PromoLink>
   );
 }

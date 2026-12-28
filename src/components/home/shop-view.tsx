@@ -1,14 +1,12 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Fragment } from "react";
 import { Link } from "@/i18n/navigation";
 import { activeCategories, publicListings } from "@/lib/catalog";
 import { activePromos } from "@/lib/feed";
 import { catName, cityName } from "@/lib/format";
 import { useDb } from "@/lib/store";
 import type { Category, Listing } from "@/lib/types";
-import { PromoBanner } from "../feed/promo";
 import { Icon } from "../icons";
 import { ListingCard } from "../market/listing-card";
 import { Photo } from "../ui";
@@ -67,16 +65,9 @@ export function ShopView() {
       <div className="mx-auto max-w-[1200px] space-y-16 px-4 py-12 sm:px-6 lg:space-y-20 lg:px-8 2xl:max-w-[1440px]">
         <CategoryQuads categories={categories} listings={listings} />
         <TileRow id="vip" title={t("vip")} href="/search?vip=1" items={vip.slice(0, 4)} />
-        {promos[0] && <PromoBanner p={promos[0]} />}
-        <TileRow id="fresh" title={t("fresh")} href="/search?sort=newest" items={listings.filter((l) => !l.vip)} />
+        <TileRow id="fresh" title={t("fresh")} href="/search?sort=newest" items={listings.filter((l) => !l.vip)} promos={promos} />
         {bands.map((b, i) => (
-          <Fragment key={b.category.id}>
-            <CategoryBand {...b} flip={i % 2 === 1} />
-            {promos[i + 1] && <PromoBanner p={promos[i + 1]} />}
-          </Fragment>
-        ))}
-        {promos.slice(bands.length + 1).map((p) => (
-          <PromoBanner key={p.id} p={p} />
+          <CategoryBand key={b.category.id} {...b} flip={i % 2 === 1} />
         ))}
 
         <section aria-labelledby="cities">

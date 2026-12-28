@@ -6,10 +6,11 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { tr } from "@/lib/content";
 import { attrRows } from "@/lib/attrs";
 import { categoryOf, publicListings, subOf, userOf } from "@/lib/catalog";
+import { activePromos, promoGrid } from "@/lib/feed";
 import { catName, cityName, fmtDate, money, num } from "@/lib/format";
 import { contactSeller, countView, reportListing, showPhone, useDb } from "@/lib/store";
 import type { ListingDetail } from "@/lib/types";
-import { PromoSlot } from "../feed/promo";
+import { PromoSlot, PromoTile } from "../feed/promo";
 import { Icon } from "../icons";
 import { Modal } from "../modal";
 import { useAuth, useRun, useToast } from "../providers";
@@ -63,7 +64,8 @@ export function ListingView({ id, detail }: { id: number; detail: ListingDetail 
   const canContact = !own && l.status === "ACTIVE";
   const open = publicListings(db);
   const sellerAds = open.filter((x) => x.sellerId === l.sellerId);
-  const similar = open.filter((x) => x.categoryId === l.categoryId && x.id !== l.id).slice(0, 4);
+  const similar = open.filter((x) => x.categoryId === l.categoryId && x.id !== l.id);
+  const { shown, at } = promoGrid(similar, activePromos(db, "LISTING"), 1);
   const sub = subOf(category, l.sub);
   const title = tr(l.title, locale);
   const place = `${cityName(l.city, locale)}${l.district ? `, ${tr(l.district, locale)}` : ""}`;
@@ -294,14 +296,14 @@ export function ListingView({ id, detail }: { id: number; detail: ListingDetail 
           </aside>
         </div>
 
-        <PromoSlot place="LISTING" className="mt-12" />
+        {similar.length === 0 && <PromoSlot place="LISTING" className="mt-12" />}
 
         {similar.length > 0 && (
           <section aria-labelledby="similar" className="mt-12 border-t border-hair pt-8">
             <h2 id="similar" className="mb-6 text-[22px] font-medium tracking-[-0.02em]">
               {t("similar")}
             </h2>
-            <CardGrid items={similar} />
+            <CardGrid items={shown} extras={Object.fromEntries(Object.entries(at).map(([n, promos]) => [n, promos.map((p) => <PromoTile key={p.id} p={p} />)]))} />
           </section>
         )}
       </div>

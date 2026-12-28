@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seedDb } from "./seed-db";
 import type { Db } from "./types";
-import { activePromos, isPromoLink, newsOf, pick, promosOf, publicNews } from "./feed";
+import { activePromos, isPromoLink, newsOf, pick, promoGrid, promosOf, publicNews } from "./feed";
 
 describe("news and advertising", () => {
   it("has every starting text in three languages", () => {
@@ -30,5 +30,17 @@ describe("news and advertising", () => {
   it("accepts only site pages and https links", () => {
     for (const ok of ["/", "/search?vip=1", "https://example.com/a"]) expect(isPromoLink(ok), ok).toBe(true);
     for (const bad of ["", "//evil.example", "/\\evil.example", "http://example.com", "javascript:alert(1)", "https://"]) expect(isPromoLink(bad), bad).toBe(false);
+  });
+  it("puts one advertisement in each row of ads and keeps the rows full", () => {
+    const [p] = promosOf(seedDb);
+    const ads = (n: number) => Array.from({ length: n }, (_, i) => ({ ...p, id: i + 1 }));
+    const cells = (items: number, promos: number, rows: number) => {
+      const { shown, at } = promoGrid(Array.from({ length: items }, () => "x"), ads(promos), rows);
+      return shown.map((x, i) => x + (at[i + 1] ?? []).map((a) => a.id).join("")).join("");
+    };
+    expect(cells(20, 0, 2)).toBe("xxxxxxxx");
+    expect(cells(20, 2, 2)).toBe("xx1xx2xx");
+    expect(cells(20, 3, 1)).toBe("xx1xx2xxxx3x");
+    expect(cells(1, 2, 2)).toBe("x12"); // a short list still shows them all
   });
 });

@@ -145,7 +145,7 @@ export interface News {
   createdAt: string;
 }
 
-/** HOME_TOP: under the search box of the home page · HOME: lower, between its rows · SHOP, SEARCH (and categories), LISTING, NEWS, VIDEOS: those pages */
+/** HOME_TOP: under the search box of the home page · HOME: lower, among its ads · SHOP, SEARCH (and categories), LISTING, NEWS, VIDEOS: those pages */
 export const PROMO_PLACES = ["HOME_TOP", "HOME", "SHOP", "SEARCH", "LISTING", "NEWS", "VIDEOS"] as const;
 export type PromoPlace = (typeof PROMO_PLACES)[number];
 /** paid or in-house advertising, always shown with a "Reklam" label */

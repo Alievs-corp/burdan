@@ -1,11 +1,13 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState, type FormEvent } from "react";
+import { Fragment, useRef, useState, type FormEvent } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { tr } from "@/lib/content";
+import { promoGrid } from "@/lib/feed";
 import { catName } from "@/lib/format";
-import type { Category, Listing } from "@/lib/types";
+import type { Category, Listing, Promo } from "@/lib/types";
+import { PromoBanner, PromoTile } from "../feed/promo";
 import { Icon } from "../icons";
 import { ListingCard } from "../market/listing-card";
 import { Photo } from "../ui";
@@ -27,14 +29,21 @@ export function SectionHead({ id, title, href, className = "mb-6" }: { id: strin
   );
 }
 
-export function TileRow({ id, title, href, items }: { id: string; title: string; href: string; items: Listing[] }) {
-  if (!items.length) return null;
+/** Two rows of ads with the advertising among them; without any ads the advertising is shown as bands. */
+export function TileRow({ id, title, href, items, promos = [] }: { id: string; title: string; href: string; items: Listing[]; promos?: Promo[] }) {
+  if (!items.length) return promos.length ? <div className="space-y-3">{promos.map((p) => <PromoBanner key={p.id} p={p} />)}</div> : null;
+  const { shown, at } = promoGrid(items, promos, 2);
   return (
     <section aria-labelledby={id}>
       <SectionHead id={id} title={title} href={href} />
       <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-4 md:gap-y-8">
-        {items.slice(0, 8).map((l) => (
-          <ListingCard key={l.id} l={l} home />
+        {shown.map((l, i) => (
+          <Fragment key={l.id}>
+            <ListingCard l={l} home />
+            {at[i + 1]?.map((p) => (
+              <PromoTile key={p.id} p={p} home />
+            ))}
+          </Fragment>
         ))}
       </div>
     </section>

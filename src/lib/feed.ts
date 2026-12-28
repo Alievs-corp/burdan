@@ -65,6 +65,17 @@ export const allNews = (db: Db) => [...newsOf(db)].sort((a, b) => b.createdAt.lo
 export const publicNews = (db: Db) => allNews(db).filter((n) => n.published);
 export const activePromos = (db: Db, place: PromoPlace) => promosOf(db).filter((p) => p.active && p.places.includes(place));
 
+/**
+ * One advertisement in each row of four cells, in alternating columns; the ads give up those cells so the rows stay full.
+ * More advertisements than rows add rows. `at`: number of ads shown before → the advertisements that follow.
+ */
+export function promoGrid<T>(items: T[], promos: Promo[], minRows: number) {
+  const shown = items.slice(0, Math.max(minRows, promos.length) * 4 - promos.length);
+  const at: Record<number, Promo[]> = {};
+  promos.forEach((p, row) => (at[Math.min(row * 3 + (row % 2 ? 1 : 2), shown.length)] ??= []).push(p));
+  return { shown, at };
+}
+
 /** Russian and English are optional: the Azerbaijani text stands in for a missing translation. */
 export const pick = (text: Text, locale: string) => (locale === "ru" ? text.ru : locale === "en" ? text.en : "").trim() || text.az;
 
