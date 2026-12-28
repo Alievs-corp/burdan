@@ -57,7 +57,7 @@ export function Footer({ tone }: { tone: "discovery" | "market" }) {
         </div>
       </div>
       <div className={`border-t ${dark ? "border-white/10" : "border-hair"}`}>
-        <div className={`mx-auto px-4 py-6 text-[13px] sm:px-6 ${wrap}`}>
+        <div className={`mx-auto px-4 py-6 text-[13px] sm:px-6 flex flex-wrap items-center gap-x-6 ${wrap}`}>
           <a
             href="https://alievsspace.com/"
             target="_blank"
@@ -66,6 +66,9 @@ export function Footer({ tone }: { tone: "discovery" | "market" }) {
           >
             © {year} {t("rights")}
           </a>
+          <Link href="/privacy" className={`inline-flex min-h-11 items-center underline underline-offset-2 transition-colors ${dark ? "hover:text-white" : "hover:text-hof"}`}>
+            {t("privacy")}
+          </Link>
         </div>
       </div>
     </footer>

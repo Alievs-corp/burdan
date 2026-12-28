@@ -33,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entry("/videos", 0.7),
     ...publicVideos(db).flatMap((v) => entry(`/videos/${v.id}`, 0.6, v.createdAt)),
     ...entry("/news", 0.7),
+    ...entry("/privacy", 0.3),
     ...publicNews(db).flatMap((n) => entry(`/news/${n.id}`, 0.6, n.createdAt)),
     ...activeCategories(db).flatMap((c) => entry(`/c/${c.slug}`, 0.8)),
     ...listings.flatMap((l) => entry(`/listing/${l.id}`, 0.6, l.createdAt)),

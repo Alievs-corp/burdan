@@ -10,6 +10,7 @@ vi.setConfig({ testTimeout: 30_000 });
 let env: Awaited<ReturnType<typeof fresh>>;
 beforeAll(async () => {
   env = await fresh({ GOOGLE_CLIENT_ID: "client", GOOGLE_CLIENT_SECRET: "secret" });
+  await db(); // the first start takes longer than one test may
 }, 240_000);
 afterAll(async () => {
   await env.close();
